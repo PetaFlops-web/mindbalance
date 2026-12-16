@@ -1,0 +1,3417 @@
+openapi: 3.0.3
+info:
+  title: MindBalance API
+  version: 1.0.0
+  description: "Kontrak REST API backend MindBalance v1.0.0."
+servers:
+  - url: /api
+    description: API melalui proxy same-origin /api
+
+tags:
+  - name: System
+  - name: Auth
+  - name: Me
+  - name: Checkins
+  - name: Coping
+  - name: Help
+  - name: Reflections
+  - name: Summary
+  - name: Assessments
+  - name: Trends
+  - name: Insights
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: mb_session
+
+  schemas:
+    SafetyFlag:
+      type: object
+      additionalProperties: false
+      required:
+        - triggered
+      properties:
+        triggered:
+          type: boolean
+        tier:
+          type: integer
+          enum:
+            - 1
+            - 2
+        reasons:
+          type: array
+          items:
+            type: string
+            enum:
+              - STRESS_HIGH_DAILY
+              - WHO5_UNDER_50
+              - TEXT_MATCH
+              - STRESS_STREAK
+              - WHO5_LOW
+        screen:
+          type: string
+          enum:
+            - gentle
+            - crisis
+
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - path
+        - issue
+      properties:
+        path:
+          type: string
+        issue:
+          type: string
+
+    ErrorEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - error
+      properties:
+        status:
+          type: string
+          enum:
+            - error
+        error:
+          type: object
+          additionalProperties: false
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                $ref: '#/components/schemas/ErrorDetail'
+
+    HealthData:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - db
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+        db:
+          type: string
+          enum:
+            - ok
+
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/HealthData'
+
+    ScaleRange:
+      type: object
+      additionalProperties: false
+      required:
+        - min
+        - max
+      properties:
+        min:
+          type: integer
+        max:
+          type: integer
+
+    TriggerCategory:
+      type: string
+      enum:
+        - tugas_tenggat
+        - ujian_nilai
+        - organisasi_kegiatan
+        - keuangan
+        - relasi
+        - tidur_kesehatan
+        - distraksi_digital
+        - masa_depan_karier
+        - lainnya
+
+    TriggerCatalogItem:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - label
+      properties:
+        code:
+          $ref: '#/components/schemas/TriggerCategory'
+        label:
+          type: string
+
+    MetaData:
+      type: object
+      additionalProperties: false
+      required:
+        - policyVersion
+        - defaultTimezone
+        - limits
+        - scales
+        - triggers
+      properties:
+        policyVersion:
+          type: string
+        defaultTimezone:
+          type: string
+        limits:
+          type: object
+          additionalProperties: false
+          required:
+            - maxCheckinsPerDay
+            - maxTriggersPerCheckin
+            - maxOtherTriggerContextLength
+          properties:
+            maxCheckinsPerDay:
+              type: integer
+            maxTriggersPerCheckin:
+              type: integer
+            maxOtherTriggerContextLength:
+              type: integer
+        scales:
+          type: object
+          additionalProperties: false
+          required:
+            - mood
+            - energy
+            - stress
+          properties:
+            mood:
+              $ref: '#/components/schemas/ScaleRange'
+            energy:
+              $ref: '#/components/schemas/ScaleRange'
+            stress:
+              $ref: '#/components/schemas/ScaleRange'
+        triggers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TriggerCatalogItem'
+
+    MetaResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/MetaData'
+
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+        - password
+        - isAdultConfirmed
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+        isAdultConfirmed:
+          type: boolean
+          enum:
+            - true
+
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+
+    AuthUser:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - email
+        - isSample
+        - adultConfirmedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        isSample:
+          type: boolean
+        adultConfirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    AuthUserResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          type: object
+          additionalProperties: false
+          required:
+            - user
+          properties:
+            user:
+              $ref: '#/components/schemas/AuthUser'
+
+    LogoutResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          type: object
+          additionalProperties: false
+          required:
+            - loggedOut
+          properties:
+            loggedOut:
+              type: boolean
+
+    MeProfile:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - email
+        - isSample
+        - adultConfirmedAt
+        - timezone
+        - policyVersion
+        - activePolicyVersion
+        - consentAt
+        - consentOk
+        - aiReflectionConsent
+        - emailReminderEnabled
+        - emailReminderHour
+        - baselineDone
+        - onboardingDone
+        - lastActiveLocalDate
+        - reassessment
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        isSample:
+          type: boolean
+        adultConfirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+        timezone:
+          type: string
+        policyVersion:
+          type: string
+          nullable: true
+        activePolicyVersion:
+          type: string
+        consentAt:
+          type: string
+          format: date-time
+          nullable: true
+        consentOk:
+          type: boolean
+        aiReflectionConsent:
+          type: boolean
+        emailReminderEnabled:
+          type: boolean
+        emailReminderHour:
+          type: integer
+          minimum: 0
+          maximum: 23
+        baselineDone:
+          type: boolean
+        onboardingDone:
+          type: boolean
+        lastActiveLocalDate:
+          type: string
+          format: date
+          nullable: true
+        reassessment:
+          type: object
+          additionalProperties: false
+          required:
+            - due
+          properties:
+            due:
+              type: boolean
+
+    MeProfileResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/MeProfile'
+
+    ConsentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - policyVersion
+        - aiReflectionConsent
+      properties:
+        policyVersion:
+          type: string
+          minLength: 1
+        aiReflectionConsent:
+          type: boolean
+
+    UpdateSettingsRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        aiReflectionConsent:
+          type: boolean
+        emailReminderEnabled:
+          type: boolean
+        emailReminderHour:
+          type: integer
+          minimum: 0
+          maximum: 23
+
+    DeleteMeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - password
+      properties:
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+
+    ExportPayload:
+      type: object
+      additionalProperties: false
+      required:
+        - schemaVersion
+        - exportedAt
+        - user
+        - settings
+        - consents
+        - checkins
+        - copingRatings
+        - safetyEvents
+        - reflections
+        - assessments
+        - insightBatches
+        - aiUsage
+        - emailNotifications
+      properties:
+        schemaVersion:
+          type: string
+        exportedAt:
+          type: string
+          format: date-time
+        user:
+          type: object
+          additionalProperties: false
+          required:
+            - id
+            - email
+            - isSample
+            - adultConfirmedAt
+            - createdAt
+          properties:
+            id:
+              type: string
+              format: uuid
+            email:
+              type: string
+              format: email
+            isSample:
+              type: boolean
+            adultConfirmedAt:
+              type: string
+              format: date-time
+              nullable: true
+            createdAt:
+              type: string
+              format: date-time
+        settings:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - timezone
+            - consentVersion
+            - consentAt
+            - aiReflectionConsent
+            - emailReminderEnabled
+            - emailReminderHour
+            - baselineAssessmentId
+            - onboardingDoneAt
+            - followupSkippedAt
+          properties:
+            timezone:
+              type: string
+            consentVersion:
+              type: string
+              nullable: true
+            consentAt:
+              type: string
+              format: date-time
+              nullable: true
+            aiReflectionConsent:
+              type: boolean
+            emailReminderEnabled:
+              type: boolean
+            emailReminderHour:
+              type: integer
+              minimum: 0
+              maximum: 23
+            baselineAssessmentId:
+              type: string
+              format: uuid
+              nullable: true
+            onboardingDoneAt:
+              type: string
+              format: date-time
+              nullable: true
+            followupSkippedAt:
+              type: string
+              format: date-time
+              nullable: true
+        consents:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - policyVersion
+              - acceptedAt
+              - aiReflectionConsent
+            properties:
+              id:
+                type: string
+                format: uuid
+              policyVersion:
+                type: string
+              acceptedAt:
+                type: string
+                format: date-time
+              aiReflectionConsent:
+                type: boolean
+        checkins:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - clientId
+              - mood
+              - energy
+              - stress
+              - localDate
+              - seq
+              - createdAt
+              - updatedAt
+              - triggers
+              - otherContext
+            properties:
+              id:
+                type: string
+                format: uuid
+              clientId:
+                type: string
+                format: uuid
+              mood:
+                type: integer
+                minimum: 1
+                maximum: 5
+              energy:
+                type: integer
+                minimum: 1
+                maximum: 5
+              stress:
+                type: integer
+                minimum: 1
+                maximum: 10
+              localDate:
+                type: string
+                format: date
+              seq:
+                type: integer
+                minimum: 1
+                maximum: 1
+              createdAt:
+                type: string
+                format: date-time
+              updatedAt:
+                type: string
+                format: date-time
+              triggers:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TriggerCategory'
+              otherContext:
+                type: string
+                nullable: true
+        copingRatings:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - suggestionKey
+              - checkinId
+              - moodBefore
+              - moodAfter
+              - delta
+              - note
+              - localDate
+              - createdAt
+            properties:
+              id:
+                type: string
+                format: uuid
+              suggestionKey:
+                type: string
+              checkinId:
+                type: string
+                format: uuid
+                nullable: true
+              moodBefore:
+                type: integer
+                minimum: 1
+                maximum: 5
+              moodAfter:
+                type: integer
+                minimum: 1
+                maximum: 5
+              delta:
+                type: integer
+              note:
+                type: string
+                nullable: true
+              localDate:
+                type: string
+                format: date
+              createdAt:
+                type: string
+                format: date-time
+        safetyEvents:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - reason
+              - localDate
+              - createdAt
+            properties:
+              id:
+                type: string
+                format: uuid
+              reason:
+                type: string
+                enum:
+                  - TEXT_MATCH
+                  - STRESS_STREAK
+                  - WHO5_LOW
+              localDate:
+                type: string
+                format: date
+              createdAt:
+                type: string
+                format: date-time
+        reflections:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - localDate
+              - hard
+              - good
+              - createdAt
+              - updatedAt
+            properties:
+              id:
+                type: string
+                format: uuid
+              localDate:
+                type: string
+                format: date
+              hard:
+                type: string
+                nullable: true
+              good:
+                type: string
+                nullable: true
+              createdAt:
+                type: string
+                format: date-time
+              updatedAt:
+                type: string
+                format: date-time
+        assessments:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssessmentItem'
+        insightBatches:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - localDate
+              - status
+              - solutions
+              - createdAt
+              - insights
+            properties:
+              id:
+                type: string
+                format: uuid
+              localDate:
+                type: string
+                format: date
+              status:
+                type: string
+                enum:
+                  - ready
+                  - no_pattern
+              solutions:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InsightSolutionItem'
+              createdAt:
+                type: string
+                format: date-time
+              insights:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required:
+                    - id
+                    - type
+                    - text
+                    - facts
+                    - position
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    type:
+                      $ref: '#/components/schemas/InsightType'
+                    text:
+                      type: string
+                    facts:
+                      type: object
+                      additionalProperties: true
+                    position:
+                      type: integer
+        aiUsage:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - localDate
+              - count
+            properties:
+              localDate:
+                type: string
+                format: date
+              count:
+                type: integer
+                minimum: 0
+        emailNotifications:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - kind
+              - localDate
+              - status
+              - attemptCount
+              - sentAt
+            properties:
+              id:
+                type: string
+                format: uuid
+              kind:
+                type: string
+              localDate:
+                type: string
+                format: date
+              status:
+                type: string
+              attemptCount:
+                type: integer
+                minimum: 0
+              sentAt:
+                type: string
+                format: date-time
+
+    CheckinContext:
+      type: object
+      additionalProperties: false
+      required:
+        - energyLow
+        - stressHigh
+      properties:
+        energyLow:
+          type: boolean
+        stressHigh:
+          type: boolean
+
+    CheckinItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - clientId
+        - mood
+        - energy
+        - stress
+        - localDate
+        - seq
+        - createdAt
+        - updatedAt
+        - context
+        - triggers
+        - otherContext
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+          format: uuid
+        mood:
+          type: integer
+          minimum: 1
+          maximum: 5
+        energy:
+          type: integer
+          minimum: 1
+          maximum: 5
+        stress:
+          type: integer
+          minimum: 1
+          maximum: 10
+        localDate:
+          type: string
+          format: date
+        seq:
+          type: integer
+          minimum: 1
+          maximum: 1
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        context:
+          $ref: '#/components/schemas/CheckinContext'
+        triggers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TriggerCategory'
+        otherContext:
+          type: string
+          nullable: true
+
+    DailyCheckinAverage:
+      type: object
+      additionalProperties: false
+      required:
+        - localDate
+        - moodAvg
+        - energyAvg
+        - stressAvg
+        - count
+      properties:
+        localDate:
+          type: string
+          format: date
+        moodAvg:
+          type: number
+        energyAvg:
+          type: number
+        stressAvg:
+          type: number
+        count:
+          type: integer
+
+    CreateCheckinRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - clientId
+        - mood
+        - energy
+        - stress
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        mood:
+          type: integer
+          minimum: 1
+          maximum: 5
+        energy:
+          type: integer
+          minimum: 1
+          maximum: 5
+        stress:
+          type: integer
+          minimum: 1
+          maximum: 10
+
+    CreateCheckinData:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - clientId
+        - mood
+        - energy
+        - stress
+        - localDate
+        - seq
+        - createdAt
+        - updatedAt
+        - context
+        - triggers
+        - otherContext
+        - todayCount
+        - maxPerDay
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+          format: uuid
+        mood:
+          type: integer
+          minimum: 1
+          maximum: 5
+        energy:
+          type: integer
+          minimum: 1
+          maximum: 5
+        stress:
+          type: integer
+          minimum: 1
+          maximum: 10
+        localDate:
+          type: string
+          format: date
+        seq:
+          type: integer
+          minimum: 1
+          maximum: 1
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        context:
+          $ref: '#/components/schemas/CheckinContext'
+        triggers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TriggerCategory'
+        otherContext:
+          type: string
+          nullable: true
+        todayCount:
+          type: integer
+        maxPerDay:
+          type: integer
+
+    CreateCheckinResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+        - safety
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/CreateCheckinData'
+        safety:
+          $ref: '#/components/schemas/SafetyFlag'
+
+    LatestCheckinResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          type: object
+          additionalProperties: false
+          required:
+            - checkin
+            - todayCount
+            - maxPerDay
+          properties:
+            checkin:
+              type: object
+              nullable: true
+              additionalProperties: false
+              required:
+                - id
+                - clientId
+                - mood
+                - energy
+                - stress
+                - localDate
+                - seq
+                - createdAt
+                - updatedAt
+                - context
+                - triggers
+                - otherContext
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                clientId:
+                  type: string
+                  format: uuid
+                mood:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                energy:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                stress:
+                  type: integer
+                  minimum: 1
+                  maximum: 10
+                localDate:
+                  type: string
+                  format: date
+                seq:
+                  type: integer
+                  minimum: 1
+                  maximum: 1
+                createdAt:
+                  type: string
+                  format: date-time
+                updatedAt:
+                  type: string
+                  format: date-time
+                context:
+                  $ref: '#/components/schemas/CheckinContext'
+                triggers:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/TriggerCategory'
+                otherContext:
+                  type: string
+                  nullable: true
+            todayCount:
+              type: integer
+            maxPerDay:
+              type: integer
+
+    CheckinListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          type: object
+          additionalProperties: false
+          required:
+            - items
+            - dailyAverages
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/CheckinItem'
+            dailyAverages:
+              type: array
+              items:
+                $ref: '#/components/schemas/DailyCheckinAverage'
+
+    SetTriggersRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - categories
+      properties:
+        categories:
+          type: array
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/TriggerCategory'
+        otherContext:
+          type: string
+          maxLength: 100
+
+    SetTriggersResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+        - safety
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          type: object
+          additionalProperties: false
+          required:
+            - checkinId
+            - triggers
+            - otherContext
+          properties:
+            checkinId:
+              type: string
+              format: uuid
+            triggers:
+              type: array
+              items:
+                $ref: '#/components/schemas/TriggerCategory'
+            otherContext:
+              type: string
+              nullable: true
+        safety:
+          $ref: '#/components/schemas/SafetyFlag'
+
+    CopingType:
+      type: string
+      enum:
+        - breathing
+        - grounding
+        - movement
+        - cognitive
+        - social
+        - digital
+
+    CopingSuggestionItem:
+      type: object
+      additionalProperties: false
+      required:
+        - key
+        - title
+        - steps
+        - durationSec
+        - type
+        - matchedTriggers
+        - score
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        steps:
+          type: array
+          items:
+            type: string
+        durationSec:
+          type: integer
+          minimum: 15
+        type:
+          $ref: '#/components/schemas/CopingType'
+        matchedTriggers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TriggerCategory'
+        score:
+          type: number
+
+    CopingContextSnapshot:
+      type: object
+      additionalProperties: false
+      required:
+        - hasCheckin
+        - checkinId
+        - localDate
+        - mood
+        - energy
+        - stress
+        - stressHigh
+        - energyLow
+        - triggers
+      properties:
+        hasCheckin:
+          type: boolean
+        checkinId:
+          type: string
+          format: uuid
+          nullable: true
+        localDate:
+          type: string
+          format: date
+          nullable: true
+        mood:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        energy:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        stress:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        stressHigh:
+          type: boolean
+        energyLow:
+          type: boolean
+        triggers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TriggerCategory'
+
+    CopingSuggestionsResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          type: object
+          additionalProperties: false
+          required:
+            - suggestions
+            - context
+            - completedTodayKeys
+          properties:
+            suggestions:
+              type: array
+              items:
+                $ref: '#/components/schemas/CopingSuggestionItem'
+            context:
+              $ref: '#/components/schemas/CopingContextSnapshot'
+            completedTodayKeys:
+              type: array
+              description: Daftar unik kunci saran coping yang telah diselesaikan/dinilai pengguna pada tanggal lokal hari ini.
+              items:
+                type: string
+
+    CreateCopingRatingRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - suggestionKey
+        - moodAfter
+      properties:
+        suggestionKey:
+          type: string
+        moodAfter:
+          type: integer
+          minimum: 1
+          maximum: 5
+        note:
+          type: string
+          maxLength: 280
+        checkinId:
+          type: string
+          format: uuid
+
+    CreatedCopingRatingData:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - suggestionKey
+        - checkinId
+        - moodBefore
+        - moodAfter
+        - delta
+        - improved
+        - suggestAnother
+        - unhelpfulStreak
+        - considerProfessionalHelp
+        - localDate
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        suggestionKey:
+          type: string
+        checkinId:
+          type: string
+          format: uuid
+          nullable: true
+        moodBefore:
+          type: integer
+          minimum: 1
+          maximum: 5
+        moodAfter:
+          type: integer
+          minimum: 1
+          maximum: 5
+        delta:
+          type: integer
+        improved:
+          type: boolean
+        suggestAnother:
+          type: boolean
+        unhelpfulStreak:
+          type: integer
+          minimum: 0
+        considerProfessionalHelp:
+          type: boolean
+        localDate:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateCopingRatingResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+        - safety
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/CreatedCopingRatingData'
+        safety:
+          $ref: '#/components/schemas/SafetyFlag'
+
+    CopingSuggestionAggregate:
+      type: object
+      additionalProperties: false
+      required:
+        - suggestionKey
+        - title
+        - type
+        - count
+        - avgMoodBefore
+        - avgMoodAfter
+        - avgDelta
+        - helpfulCount
+        - helpfulRate
+      properties:
+        suggestionKey:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+          enum:
+            - breathing
+            - grounding
+            - movement
+            - cognitive
+            - social
+            - digital
+          nullable: true
+        count:
+          type: integer
+        avgMoodBefore:
+          type: number
+        avgMoodAfter:
+          type: number
+        avgDelta:
+          type: number
+        helpfulCount:
+          type: integer
+        helpfulRate:
+          type: integer
+
+    CopingDailyStat:
+      type: object
+      additionalProperties: false
+      required:
+        - localDate
+        - count
+        - avgMoodBefore
+        - avgMoodAfter
+        - avgDelta
+      properties:
+        localDate:
+          type: string
+          format: date
+        count:
+          type: integer
+        avgMoodBefore:
+          type: number
+        avgMoodAfter:
+          type: number
+        avgDelta:
+          type: number
+
+    CopingStatsData:
+      type: object
+      additionalProperties: false
+      required:
+        - days
+        - from
+        - to
+        - totalRatings
+        - avgDelta
+        - helpfulCount
+        - unhelpfulStreak
+        - considerProfessionalHelp
+        - bySuggestion
+        - daily
+      properties:
+        days:
+          type: integer
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        totalRatings:
+          type: integer
+        avgDelta:
+          type: number
+          nullable: true
+        helpfulCount:
+          type: integer
+        unhelpfulStreak:
+          type: integer
+        considerProfessionalHelp:
+          type: boolean
+        bySuggestion:
+          type: array
+          items:
+            $ref: '#/components/schemas/CopingSuggestionAggregate'
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/CopingDailyStat'
+
+    CopingStatsResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/CopingStatsData'
+
+    ProfessionalOption:
+      type: object
+      additionalProperties: false
+      required:
+        - key
+        - label
+        - description
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+
+    CalmingStepGroup:
+      type: object
+      additionalProperties: false
+      required:
+        - key
+        - title
+        - durationSec
+        - steps
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        durationSec:
+          type: integer
+          minimum: 15
+        steps:
+          type: array
+          items:
+            type: string
+
+    HelpGuideData:
+      type: object
+      additionalProperties: false
+      required:
+        - version
+        - empatheticHeadline
+        - reassuranceNote
+        - trustedPersonPrompt
+        - professionalOptions
+        - calmingSteps
+      properties:
+        version:
+          type: string
+        empatheticHeadline:
+          type: string
+        reassuranceNote:
+          type: string
+        trustedPersonPrompt:
+          type: string
+        professionalOptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfessionalOption'
+        calmingSteps:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalmingStepGroup'
+
+    HelpGuideResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/HelpGuideData'
+
+    UpsertReflectionRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        hard:
+          type: string
+          maxLength: 280
+          nullable: true
+        good:
+          type: string
+          maxLength: 280
+          nullable: true
+
+    ReflectionItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - localDate
+        - hard
+        - good
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        localDate:
+          type: string
+          format: date
+        hard:
+          type: string
+          nullable: true
+        good:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ReflectionResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+        - safety
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/ReflectionItem'
+        safety:
+          $ref: '#/components/schemas/SafetyFlag'
+
+    DaySummaryData:
+      type: object
+      additionalProperties: false
+      required:
+        - localDate
+        - checkin
+        - triggers
+        - otherContext
+        - copingActivities
+        - reflection
+        - stressComparison7d
+      properties:
+        localDate:
+          type: string
+          format: date
+        checkin:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - id
+            - mood
+            - energy
+            - stress
+            - updatedAt
+          properties:
+            id:
+              type: string
+              format: uuid
+            mood:
+              type: integer
+              minimum: 1
+              maximum: 5
+            energy:
+              type: integer
+              minimum: 1
+              maximum: 5
+            stress:
+              type: integer
+              minimum: 1
+              maximum: 10
+            updatedAt:
+              type: string
+              format: date-time
+        triggers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TriggerCategory'
+        otherContext:
+          type: string
+          nullable: true
+        copingActivities:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - suggestionKey
+              - title
+              - moodBefore
+              - moodAfter
+              - delta
+              - createdAt
+            properties:
+              id:
+                type: string
+                format: uuid
+              suggestionKey:
+                type: string
+              title:
+                type: string
+              moodBefore:
+                type: integer
+                minimum: 1
+                maximum: 5
+              moodAfter:
+                type: integer
+                minimum: 1
+                maximum: 5
+              delta:
+                type: integer
+              createdAt:
+                type: string
+                format: date-time
+        reflection:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - hard
+            - good
+            - updatedAt
+          properties:
+            hard:
+              type: string
+              nullable: true
+            good:
+              type: string
+              nullable: true
+            updatedAt:
+              type: string
+              format: date-time
+        stressComparison7d:
+          type: object
+          additionalProperties: false
+          required:
+            - sevenDayStressAvg
+            - stressDiffFrom7DayAvg
+            - sampleDays
+          properties:
+            sevenDayStressAvg:
+              type: number
+              nullable: true
+            stressDiffFrom7DayAvg:
+              type: number
+              nullable: true
+            sampleDays:
+              type: integer
+              minimum: 0
+
+    DaySummaryResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/DaySummaryData'
+
+    Who5Option:
+      type: object
+      additionalProperties: false
+      required:
+        - value
+        - label
+      properties:
+        value:
+          type: integer
+          minimum: 0
+          maximum: 5
+        label:
+          type: string
+
+    Who5QuestionItem:
+      type: object
+      additionalProperties: false
+      required:
+        - index
+        - text
+      properties:
+        index:
+          type: integer
+          minimum: 1
+          maximum: 5
+        text:
+          type: string
+
+    Who5CatalogData:
+      type: object
+      additionalProperties: false
+      required:
+        - instrument
+        - instrumentVersion
+        - timeframePrompt
+        - citation
+        - translationDisclaimer
+        - source
+        - logoAllowed
+        - options
+        - items
+      properties:
+        instrument:
+          type: string
+          enum:
+            - who5
+        instrumentVersion:
+          type: string
+        timeframePrompt:
+          type: string
+        citation:
+          type: string
+        translationDisclaimer:
+          type: string
+        source:
+          type: string
+        logoAllowed:
+          type: boolean
+          enum:
+            - false
+        options:
+          type: array
+          minItems: 6
+          maxItems: 6
+          items:
+            $ref: '#/components/schemas/Who5Option'
+        items:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/Who5QuestionItem'
+
+    Who5CatalogResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/Who5CatalogData'
+
+    CreateAssessmentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - instrumentVersion
+        - answers
+      properties:
+        kind:
+          type: string
+          enum:
+            - baseline
+            - followup
+        instrumentVersion:
+          type: string
+        answers:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items:
+            type: integer
+            minimum: 0
+            maximum: 5
+
+    AssessmentItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - instrument
+        - instrumentVersion
+        - kind
+        - answers
+        - rawScore
+        - scorePct
+        - takenAt
+        - localDate
+      properties:
+        id:
+          type: string
+          format: uuid
+        instrument:
+          type: string
+        instrumentVersion:
+          type: string
+        kind:
+          type: string
+          enum:
+            - baseline
+            - followup
+        answers:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items:
+            type: integer
+            minimum: 0
+            maximum: 5
+        rawScore:
+          type: integer
+          minimum: 0
+          maximum: 25
+        scorePct:
+          type: integer
+          minimum: 0
+          maximum: 100
+        takenAt:
+          type: string
+          format: date-time
+        localDate:
+          type: string
+          format: date
+
+    CreateAssessmentResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+        - safety
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/AssessmentItem'
+        safety:
+          $ref: '#/components/schemas/SafetyFlag'
+
+    AssessmentsHistoryResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          type: object
+          additionalProperties: false
+          required:
+            - baseline
+            - followups
+            - comparison
+            - disclaimer
+          properties:
+            baseline:
+              type: object
+              nullable: true
+              additionalProperties: false
+              required:
+                - id
+                - instrument
+                - instrumentVersion
+                - kind
+                - answers
+                - rawScore
+                - scorePct
+                - takenAt
+                - localDate
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                instrument:
+                  type: string
+                instrumentVersion:
+                  type: string
+                kind:
+                  type: string
+                  enum:
+                    - baseline
+                    - followup
+                answers:
+                  type: array
+                  items:
+                    type: integer
+                rawScore:
+                  type: integer
+                scorePct:
+                  type: integer
+                takenAt:
+                  type: string
+                  format: date-time
+                localDate:
+                  type: string
+                  format: date
+            followups:
+              type: array
+              items:
+                $ref: '#/components/schemas/AssessmentItem'
+            comparison:
+              type: object
+              nullable: true
+              additionalProperties: false
+              required:
+                - baselineRaw
+                - followupRaw
+                - baselinePct
+                - followupPct
+                - deltaRaw
+                - deltaPct
+              properties:
+                baselineRaw:
+                  type: integer
+                followupRaw:
+                  type: integer
+                baselinePct:
+                  type: integer
+                followupPct:
+                  type: integer
+                deltaRaw:
+                  type: integer
+                deltaPct:
+                  type: integer
+            disclaimer:
+              type: string
+
+    FollowupPromptRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum:
+            - skip
+
+    FollowupPromptResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          type: object
+          additionalProperties: false
+          required:
+            - followupSkippedAt
+            - reassessment
+          properties:
+            followupSkippedAt:
+              type: string
+              format: date-time
+            reassessment:
+              type: object
+              additionalProperties: false
+              required:
+                - due
+              properties:
+                due:
+                  type: boolean
+
+    TrendRange:
+      type: string
+      enum:
+        - week
+        - month
+
+    TrendPoint:
+      type: object
+      additionalProperties: false
+      required:
+        - date
+        - mood
+        - energy
+        - stress
+        - hasCheckin
+      properties:
+        date:
+          type: string
+          format: date
+        mood:
+          type: number
+          nullable: true
+          minimum: 1
+          maximum: 5
+        energy:
+          type: number
+          nullable: true
+          minimum: 1
+          maximum: 5
+        stress:
+          type: number
+          nullable: true
+          minimum: 1
+          maximum: 10
+        hasCheckin:
+          type: boolean
+
+    WeeklyTopTrigger:
+      type: object
+      additionalProperties: false
+      required:
+        - category
+        - label
+        - count
+      properties:
+        category:
+          $ref: '#/components/schemas/TriggerCategory'
+        label:
+          type: string
+        count:
+          type: integer
+
+    WeeklyPeakDay:
+      type: object
+      additionalProperties: false
+      required:
+        - date
+        - stress
+      properties:
+        date:
+          type: string
+          format: date
+        stress:
+          type: number
+
+    WeeklySummarySnapshot:
+      type: object
+      additionalProperties: false
+      required:
+        - start
+        - end
+        - avgStress
+        - avgMood
+        - avgEnergy
+        - daysLogged
+        - peakDay
+        - topTriggers
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        avgStress:
+          type: number
+          nullable: true
+        avgMood:
+          type: number
+          nullable: true
+        avgEnergy:
+          type: number
+          nullable: true
+        daysLogged:
+          type: integer
+          minimum: 0
+        peakDay:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - date
+            - stress
+          properties:
+            date:
+              type: string
+              format: date
+            stress:
+              type: number
+        topTriggers:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeeklyTopTrigger'
+
+    WeeklyComparison:
+      type: object
+      additionalProperties: false
+      required:
+        - currentWeek
+        - previousWeek
+        - stressDelta
+        - direction
+      properties:
+        currentWeek:
+          $ref: '#/components/schemas/WeeklySummarySnapshot'
+        previousWeek:
+          $ref: '#/components/schemas/WeeklySummarySnapshot'
+        stressDelta:
+          type: number
+          nullable: true
+        direction:
+          type: string
+          enum:
+            - higher
+            - lower
+            - same
+            - insufficient_data
+
+    TrendsData:
+      type: object
+      additionalProperties: false
+      required:
+        - range
+        - startDate
+        - endDate
+        - hasAnyData
+        - series
+        - weeklyComparison
+      properties:
+        range:
+          $ref: '#/components/schemas/TrendRange'
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        hasAnyData:
+          type: boolean
+        series:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrendPoint'
+        weeklyComparison:
+          $ref: '#/components/schemas/WeeklyComparison'
+
+    TrendsResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/TrendsData'
+
+    InsightType:
+      type: string
+      enum:
+        - weekly_stress_diff
+        - weekday_energy
+        - stress_trend
+        - top_trigger
+        - focus_stress
+        - coping_helpful
+
+    InsightStatus:
+      type: string
+      enum:
+        - insufficient_data
+        - ready
+        - no_pattern
+        - unavailable
+
+    InsightPublicItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - type
+        - text
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/InsightType'
+        text:
+          type: string
+
+    InsightSolutionItem:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - action
+        - reason
+        - source
+      properties:
+        title:
+          type: string
+        action:
+          type: string
+        reason:
+          type: string
+        source:
+          type: string
+          enum:
+            - ai
+            - template
+
+    InsightsDailyData:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - daysWithCheckin
+        - required
+        - items
+        - solutions
+      properties:
+        status:
+          $ref: '#/components/schemas/InsightStatus'
+        daysWithCheckin:
+          type: integer
+          minimum: 0
+        required:
+          type: integer
+          minimum: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsightPublicItem'
+        solutions:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsightSolutionItem'
+        message:
+          type: string
+        disclaimer:
+          type: string
+
+    InsightsDailyResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/InsightsDailyData'
+
+    InsightExplanationData:
+      type: object
+      additionalProperties: false
+      required:
+        - insightId
+        - type
+        - summaryText
+        - explanation
+        - facts
+        - disclaimer
+      properties:
+        insightId:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/InsightType'
+        summaryText:
+          type: string
+        explanation:
+          type: string
+        facts:
+          type: object
+          additionalProperties: true
+        disclaimer:
+          type: string
+
+    InsightExplanationResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+        data:
+          $ref: '#/components/schemas/InsightExplanationData'
+
+  responses:
+    Unauthorized:
+      description: Sesi tidak ada atau kedaluwarsa
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    CsrfForbidden:
+      description: Permintaan gagal pemeriksaan CSRF/Origin
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    ValidationError:
+      description: Validasi input gagal
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    RateLimited:
+      description: Batas permintaan terlampaui
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    InternalError:
+      description: Kesalahan internal server
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+
+paths:
+  /health:
+    get:
+      tags:
+        - System
+      operationId: getHealth
+      summary: Pemeriksaan kesehatan layanan dan koneksi basis data
+      responses:
+        '200':
+          description: Layanan sehat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+        '503':
+          description: Basis data belum siap
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /meta:
+    get:
+      tags:
+        - System
+      operationId: getMeta
+      summary: Metadata publik aplikasi (versi kebijakan aktif)
+      responses:
+        '200':
+          description: Metadata berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaResponse'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /auth/register:
+    post:
+      tags:
+        - Auth
+      operationId: register
+      summary: Daftar akun baru menggunakan email dan kata sandi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Akun dibuat dan cookie sesi diterbitkan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUserResponse'
+        '403':
+          $ref: '#/components/responses/CsrfForbidden'
+        '409':
+          description: Email sudah terdaftar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      operationId: login
+      summary: Masuk menggunakan email dan kata sandi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Berhasil masuk dan cookie sesi diterbitkan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUserResponse'
+        '401':
+          description: Email atau kata sandi tidak cocok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          $ref: '#/components/responses/CsrfForbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /auth/logout:
+    post:
+      tags:
+        - Auth
+      operationId: logout
+      summary: Keluar dan mencabut sesi aktif
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Berhasil keluar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/CsrfForbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /me:
+    get:
+      tags:
+        - Me
+      operationId: getMe
+      summary: Profil ringkas dan status gerbang onboarding pengguna
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Profil pengguna berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    delete:
+      tags:
+        - Me
+      operationId: deleteMe
+      summary: Hapus akun dan seluruh data pengguna secara permanen
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteMeRequest'
+      responses:
+        '204':
+          description: Seluruh data pengguna berhasil dihapus
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Kata sandi tidak cocok atau pemeriksaan CSRF gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /me/consent:
+    post:
+      tags:
+        - Me
+      operationId: postConsent
+      summary: Mencatat persetujuan privasi pengguna
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentRequest'
+      responses:
+        '200':
+          description: Persetujuan tercatat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/CsrfForbidden'
+        '409':
+          description: Versi kebijakan tidak cocok dengan versi aktif server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /me/settings:
+    patch:
+      tags:
+        - Me
+      operationId: patchSettings
+      summary: Memperbarui preferensi izin catatan refleksi untuk AI
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSettingsRequest'
+      responses:
+        '200':
+          description: Pengaturan diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/CsrfForbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /me/onboarding/complete:
+    post:
+      tags:
+        - Me
+      operationId: completeOnboarding
+      summary: Menandai pengenalan singkat (onboarding) selesai
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Onboarding selesai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/CsrfForbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /me/export:
+    get:
+      tags:
+        - Me
+      operationId: exportMe
+      summary: Mengunduh seluruh data pengguna dalam format JSON
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Lampiran JSON data pengguna
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              description: attachment; filename="mindbalance-export-YYYY-MM-DD.json"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportPayload'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /checkins:
+    post:
+      tags:
+        - Checkins
+      operationId: createCheckin
+      summary: Mencatat check-in harian (maksimal 1 per hari lokal, idempoten via clientId)
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCheckinRequest'
+      responses:
+        '200':
+          description: Replay idempoten untuk clientId yang sudah tercatat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateCheckinResponse'
+        '201':
+          description: Check-in baru hari ini tersimpan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateCheckinResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi atau gagal pemeriksaan CSRF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: Batas 1 check-in harian sudah tercapai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    get:
+      tags:
+        - Checkins
+      operationId: listCheckins
+      summary: Daftar check-in dan rata-rata harian dalam rentang tanggal lokal
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: query
+          name: from
+          required: false
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: to
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Daftar check-in dan rata-rata harian
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckinListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /checkins/latest:
+    get:
+      tags:
+        - Checkins
+      operationId: getLatestCheckin
+      summary: Mengambil check-in terbaru dan jumlah check-in hari ini
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Check-in terbaru berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LatestCheckinResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /checkins/{id}/triggers:
+    put:
+      tags:
+        - Checkins
+      operationId: setCheckinTriggers
+      summary: Menetapkan 1 sampai 3 pemicu stres untuk check-in tertentu
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetTriggersRequest'
+      responses:
+        '200':
+          description: Pemicu stres check-in tersimpan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetTriggersResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi atau gagal pemeriksaan CSRF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Catatan check-in tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /coping/suggestions:
+    get:
+      tags:
+        - Coping
+      operationId: getCopingSuggestions
+      summary: Mengambil 2-3 saran coping deterministik sesuai check-in terbaru dan pemicu stres
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: query
+          name: recentKeys
+          required: false
+          description: Daftar key saran yang tampil dalam 24 jam terakhir (koma-terpisah atau parameter berulang, maks 20 item)
+          schema:
+            oneOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
+      responses:
+        '200':
+          description: Daftar saran coping berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CopingSuggestionsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /coping/ratings:
+    post:
+      tags:
+        - Coping
+      operationId: createCopingRating
+      summary: Menyimpan penilaian mood sesudah coping (beserta catatan terenkripsi & evaluasi keselamatan)
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCopingRatingRequest'
+      responses:
+        '201':
+          description: Penilaian coping tersimpan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateCopingRatingResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi atau gagal pemeriksaan CSRF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Catatan check-in tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: Belum ada check-in sebelum menilai coping
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /coping/stats:
+    get:
+      tags:
+        - Coping
+      operationId: getCopingStats
+      summary: Mengambil statistik efektivitas saran coping per saran dan harian
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: query
+          name: days
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 90
+      responses:
+        '200':
+          description: Statistik efektivitas coping berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CopingStatsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /help/guide:
+    get:
+      tags:
+        - Help
+      operationId: getPublicHelpGuide
+      summary: Mengambil panduan menenangkan diri singkat secara publik (tanpa login)
+      responses:
+        '200':
+          description: Panduan menenangkan diri berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HelpGuideResponse'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /reflections/{date}:
+    put:
+      tags:
+        - Reflections
+      operationId: putReflectionByDate
+      summary: Menyimpan atau memperbarui refleksi satu kalimat terenkripsi per tanggal lokal WIB
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: path
+          name: date
+          required: true
+          schema:
+            type: string
+            format: date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpsertReflectionRequest'
+      responses:
+        '200':
+          description: Refleksi tersimpan beserta hasil evaluasi tanda bahaya
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReflectionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi atau gagal pemeriksaan CSRF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /day-summary:
+    get:
+      tags:
+        - Summary
+      operationId: getDaySummary
+      summary: Mengambil ringkasan data hari tertentu (check-in, aktivitas coping, refleksi, dan tren stres 7 hari terakhir)
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: query
+          name: date
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Ringkasan hari berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DaySummaryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /assessments/who5:
+    get:
+      tags:
+        - Assessments
+      operationId: getWho5Instrument
+      summary: Mengambil katalog butir kuesioner WHO-5 versi Indonesia, opsi 0-5, dan atribusi WHO/Latifa
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Katalog WHO-5 berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Who5CatalogResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /assessments:
+    get:
+      tags:
+        - Assessments
+      operationId: getAssessmentsHistory
+      summary: Mengambil riwayat pengukuran WHO-5 awal dan ulang serta perbandingan milik pengguna
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Riwayat pengukuran berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentsHistoryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    post:
+      tags:
+        - Assessments
+      operationId: submitAssessment
+      summary: Menyimpan hasil pengukuran WHO-5 (baseline atau followup) dan mengevaluasi tanda bahaya dua tingkat
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAssessmentRequest'
+      responses:
+        '201':
+          description: Pengukuran WHO-5 tersimpan beserta skor dan status safety
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateAssessmentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi atau gagal pemeriksaan CSRF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: Konflik aturan baseline/followup atau versi instrumen tidak cocok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
+  /assessments/followup-prompt:
+    post:
+      tags:
+        - Assessments
+      operationId: skipFollowupPrompt
+      summary: Menandai pengguna memilih Lewati pada ajakan pengukuran ulang WHO-5
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FollowupPromptRequest'
+      responses:
+        '200':
+          description: Status lewati ajakan pengukuran ulang berhasil dicatat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FollowupPromptResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi atau gagal pemeriksaan CSRF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Pengaturan pengguna tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /trends:
+    get:
+      tags:
+        - Trends
+      operationId: getTrends
+      summary: Mengambil seri data tren mingguan (7 hari) atau bulanan (30 hari) milik pengguna aktif
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: query
+          name: range
+          required: false
+          schema:
+            $ref: '#/components/schemas/TrendRange'
+        - in: query
+          name: end
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Seri data tren harian berhasil dihitung dengan celah null pada hari tanpa data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrendsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /insights:
+    get:
+      tags:
+        - Insights
+      operationId: getDailyInsights
+      summary: Mengambil insight harian milik pengguna aktif (di-cache per hari dan diperbarui saat check-in baru, dengan batas kuota AI 5x/pengguna/hari serta fallback netral bila AI gagal)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Status insight harian (insufficient_data, ready, no_pattern, atau unavailable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsightsDailyResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /insights/{id}/explanation:
+    get:
+      tags:
+        - Insights
+      operationId: getInsightExplanation
+      summary: Mengambil penjelasan deterministik Kenapa Muncul Ini dari fakta tersimpan tanpa AI
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Penjelasan dasar dan angka fakta tersimpan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsightExplanationResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Belum menyetujui kebijakan privasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Insight tidak ditemukan atau milik pengguna lain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'

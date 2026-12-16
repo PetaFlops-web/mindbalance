@@ -1,0 +1,38 @@
+[
+  {
+    "code": "tugas_tenggat",
+    "label": "Tugas dan tenggat"
+  },
+  {
+    "code": "ujian_nilai",
+    "label": "Ujian dan nilai"
+  },
+  {
+    "code": "organisasi_kegiatan",
+    "label": "Organisasi dan kegiatan"
+  },
+  {
+    "code": "keuangan",
+    "label": "Keuangan"
+  },
+  {
+    "code": "relasi",
+    "label": "Relasi (keluarga, teman, pasangan)"
+  },
+  {
+    "code": "tidur_kesehatan",
+    "label": "Tidur dan kesehatan"
+  },
+  {
+    "code": "distraksi_digital",
+    "label": "Distraksi digital"
+  },
+  {
+    "code": "masa_depan_karier",
+    "label": "Masa depan dan karier"
+  },
+  {
+    "code": "lainnya",
+    "label": "Lainnya"
+  }
+]

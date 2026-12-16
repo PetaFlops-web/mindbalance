@@ -1,0 +1,121 @@
+name: mindbalance-prod
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: mindbalance_prod_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mindbalance}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}
+      POSTGRES_DB: ${POSTGRES_DB:-mindbalance}
+    volumes:
+      - mindbalance_prod_pgdata:/var/lib/postgresql/data
+    networks:
+      - mindbalance_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mindbalance} -d ${POSTGRES_DB:-mindbalance}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: build
+    image: mindbalance-backend-migrate:latest
+    container_name: mindbalance_prod_migrate
+    command: ["pnpm", "prisma:migrate:deploy"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-mindbalance}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}@postgres:5432/${POSTGRES_DB:-mindbalance}?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - mindbalance_net
+    restart: "no"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: runner
+    image: mindbalance-backend:latest
+    container_name: mindbalance_prod_backend
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:?FRONTEND_ORIGIN wajib diisi di .env}
+      ENABLE_CORS: ${ENABLE_CORS:-false}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-mindbalance}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}@postgres:5432/${POSTGRES_DB:-mindbalance}?schema=public
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?FIELD_ENCRYPTION_KEY wajib diisi di .env}
+      DEFAULT_TIMEZONE: ${DEFAULT_TIMEZONE:-Asia/Jakarta}
+      POLICY_VERSION: ${POLICY_VERSION:-1.0.0}
+      RATE_LIMIT_GLOBAL_MAX: ${RATE_LIMIT_GLOBAL_MAX:-120}
+      RATE_LIMIT_LOGIN_MAX: ${RATE_LIMIT_LOGIN_MAX:-10}
+      AI_PROVIDER: ${AI_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-8000}
+      AI_DAILY_USER_LIMIT: ${AI_DAILY_USER_LIMIT:-5}
+      AI_DAILY_GLOBAL_LIMIT: ${AI_DAILY_GLOBAL_LIMIT:-500}
+      EMAIL_REMINDER_ENABLED: ${EMAIL_REMINDER_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-MindBalance}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
+      REMINDER_SCHEDULER_INTERVAL_MS: ${REMINDER_SCHEDULER_INTERVAL_MS:-60000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - mindbalance_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/api/health > /dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    image: mindbalance-frontend:latest
+    container_name: mindbalance_prod_frontend
+    environment:
+      BACKEND_UPSTREAM: http://backend:4000
+    ports:
+      - "${APP_BIND_ADDR:-127.0.0.1}:${APP_PORT:-8088}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - mindbalance_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+networks:
+  mindbalance_net:
+    driver: bridge
+
+volumes:
+  mindbalance_prod_pgdata:

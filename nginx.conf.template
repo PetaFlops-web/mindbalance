@@ -1,0 +1,126 @@
+# --- Rate Limit & Connection Limit Zones (evaluated in http context) ---
+# Extract real client IP when running behind a reverse proxy or Docker gateway
+set_real_ip_from 127.0.0.1;
+set_real_ip_from 10.0.0.0/8;
+set_real_ip_from 172.16.0.0/12;
+set_real_ip_from 192.168.0.0/16;
+real_ip_header X-Forwarded-For;
+real_ip_recursive on;
+
+# Per-IP rate limit zones (aligned with MindBalance backend limits)
+limit_req_zone $binary_remote_addr zone=mb_api_general:10m rate=120r/m;
+limit_req_zone $binary_remote_addr zone=mb_api_auth:10m    rate=10r/m;
+limit_req_zone $binary_remote_addr zone=mb_api_ai:10m      rate=6r/m;
+limit_req_zone $binary_remote_addr zone=mb_static:10m      rate=300r/m;
+
+# Concurrent connection limit zone per IP
+limit_conn_zone $binary_remote_addr zone=mb_conn_per_ip:10m;
+
+server {
+    listen 8080;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Request body size cap and standard 429 rate-limit status codes
+    client_max_body_size 128k;
+    limit_req_status 429;
+    limit_conn_status 429;
+    limit_conn mb_conn_per_ip 30;
+
+    # Lightweight container healthcheck endpoint (exempt from rate limiting)
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Standard MindBalance JSON error response when /api/* requests are rate-limited
+    location @api_rate_limited {
+        default_type application/json;
+        add_header Retry-After "60" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        return 429 '{"status":"error","error":{"code":"RATE_LIMITED","message":"Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi."}}';
+    }
+
+    # Strict rate limit for authentication endpoints (brute-force protection)
+    location ~ ^/api/auth/(login|register)$ {
+        limit_req zone=mb_api_auth burst=5 nodelay;
+        error_page 429 = @api_rate_limited;
+
+        proxy_pass ${BACKEND_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 15s;
+        proxy_read_timeout 15s;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Origin $http_origin;
+    }
+
+    # Strict rate limit for AI endpoints (protects Gemini API quota)
+    location ^~ /api/insights {
+        limit_req zone=mb_api_ai burst=3 nodelay;
+        error_page 429 = @api_rate_limited;
+
+        proxy_pass ${BACKEND_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 15s;
+        proxy_read_timeout 25s;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Origin $http_origin;
+    }
+
+    # Same-origin proxy to MindBalance backend API (preserves HttpOnly cookies, CSRF Origin, & Helmet headers)
+    location /api/ {
+        limit_req zone=mb_api_general burst=30 nodelay;
+        error_page 429 = @api_rate_limited;
+
+        proxy_pass ${BACKEND_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 15s;
+        proxy_read_timeout 20s;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Origin $http_origin;
+    }
+
+    # Long cache for content-hashed Vite build assets
+    location /assets/ {
+        limit_req zone=mb_static burst=60 nodelay;
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    # Do not cache HTML entrypoint; apply SPA security headers + CSP
+    location = /index.html {
+        limit_req zone=mb_static burst=30 nodelay;
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self';" always;
+    }
+
+    # Client-side React Router SPA fallback
+    location / {
+        limit_req zone=mb_static burst=60 nodelay;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self';" always;
+        try_files $uri $uri/ /index.html;
+    }
+}

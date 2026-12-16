@@ -1,0 +1,243 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email            String    @unique
+  password         String
+  isSample         Boolean   @default(false) @map("is_sample")
+  adultConfirmedAt DateTime? @map("adult_confirmed_at") @db.Timestamptz()
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  settings     UserSetting?
+  sessions     Session[]
+  consents     Consent[]
+  checkins       Checkin[]
+  copingRatings  CopingRating[]
+  reflections    Reflection[]
+  assessments    Assessment[]
+  safetyEvents   SafetyEvent[]
+  insightBatches     InsightBatch[]
+  insights           Insight[]
+  aiUsage            AiUsage[]
+  emailNotifications EmailNotification[]
+
+  @@map("users")
+}
+
+model UserSetting {
+  userId               String    @id @map("user_id") @db.Uuid
+  timezone             String    @default("Asia/Jakarta")
+  consentVersion       String?   @map("consent_version")
+  consentAt            DateTime? @map("consent_at") @db.Timestamptz()
+  aiReflectionConsent  Boolean   @default(false) @map("ai_reflection_consent")
+  emailReminderEnabled Boolean   @default(false) @map("email_reminder_enabled")
+  emailReminderHour    Int       @default(19) @map("email_reminder_hour") @db.SmallInt
+  baselineAssessmentId String?   @map("baseline_assessment_id") @db.Uuid
+  onboardingDoneAt     DateTime? @map("onboarding_done_at") @db.Timestamptz()
+  followupSkippedAt    DateTime? @map("followup_skipped_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([emailReminderEnabled, consentVersion], map: "user_settings_reminder_consent_idx")
+  @@map("user_settings")
+}
+
+model Session {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  tokenHash  String   @unique @map("token_hash")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz()
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "sessions_user_id_idx")
+  @@index([expiresAt], map: "sessions_expires_at_idx")
+  @@map("sessions")
+}
+
+model Consent {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId              String   @map("user_id") @db.Uuid
+  policyVersion       String   @map("policy_version")
+  acceptedAt          DateTime @default(now()) @map("accepted_at") @db.Timestamptz()
+  aiReflectionConsent Boolean  @map("ai_reflection_consent")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "consents_user_id_idx")
+  @@map("consents")
+}
+
+model Checkin {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  clientId        String   @map("client_id") @db.Uuid
+  mood            Int      @db.SmallInt
+  energy          Int      @db.SmallInt
+  stress          Int      @db.SmallInt
+  otherContextEnc String?  @map("other_context_enc")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+  localDate       DateTime @map("local_date") @db.Date
+  seq             Int      @db.SmallInt
+
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  triggers      CheckinTrigger[]
+  copingRatings CopingRating[]
+
+  @@unique([userId, clientId], map: "checkins_user_client_uq")
+  @@unique([userId, localDate], map: "checkins_user_local_date_uq")
+  @@unique([userId, localDate, seq], map: "checkins_user_date_seq_uq")
+  @@index([userId, localDate], map: "checkins_user_local_date_idx")
+  @@index([userId, createdAt], map: "checkins_user_created_at_idx")
+  @@map("checkins")
+}
+
+model CopingRating {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  suggestionKey String   @map("suggestion_key")
+  checkinId     String?  @map("checkin_id") @db.Uuid
+  moodBefore    Int      @map("mood_before") @db.SmallInt
+  moodAfter     Int      @map("mood_after") @db.SmallInt
+  noteEnc       String?  @map("note_enc")
+  localDate     DateTime @map("local_date") @db.Date
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkin Checkin? @relation(fields: [checkinId], references: [id], onDelete: SetNull)
+
+  @@index([userId, localDate], map: "coping_ratings_user_local_date_idx")
+  @@index([userId, createdAt], map: "coping_ratings_user_created_at_idx")
+  @@map("coping_ratings")
+}
+
+model CheckinTrigger {
+  checkinId String @map("checkin_id") @db.Uuid
+  category  String
+
+  checkin Checkin @relation(fields: [checkinId], references: [id], onDelete: Cascade)
+
+  @@id([checkinId, category])
+  @@map("checkin_triggers")
+}
+
+model SafetyEvent {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  reason    String
+  localDate DateTime @map("local_date") @db.Date
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, localDate], map: "safety_events_user_local_date_idx")
+  @@index([userId, reason, createdAt], map: "safety_events_user_reason_created_idx")
+  @@map("safety_events")
+}
+
+model Reflection {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  localDate DateTime @map("local_date") @db.Date
+  hardEnc   String?  @map("hard_enc")
+  goodEnc   String?  @map("good_enc")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, localDate], map: "reflections_user_local_date_uq")
+  @@index([userId, localDate], map: "reflections_user_local_date_idx")
+  @@map("reflections")
+}
+
+model Assessment {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  instrument        String
+  instrumentVersion String   @map("instrument_version")
+  kind              String
+  answers           Int[]    @db.SmallInt
+  rawScore          Int      @map("raw_score") @db.SmallInt
+  scorePct          Int      @map("score_pct") @db.SmallInt
+  takenAt           DateTime @default(now()) @map("taken_at") @db.Timestamptz()
+  localDate         DateTime @map("local_date") @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind, takenAt], map: "assessments_user_kind_taken_at_idx")
+  @@map("assessments")
+}
+
+model InsightBatch {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  localDate        DateTime  @map("local_date") @db.Date
+  status           String
+  solutions        Json      @default("[]")
+  checkinUpdatedAt DateTime? @map("checkin_updated_at") @db.Timestamptz()
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  insights Insight[]
+
+  @@unique([userId, localDate], map: "insight_batches_user_local_date_uq")
+  @@map("insight_batches")
+}
+
+model Insight {
+  id       String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  batchId  String @map("batch_id") @db.Uuid
+  userId   String @map("user_id") @db.Uuid
+  type     String
+  text     String
+  facts    Json
+  position Int    @db.SmallInt
+
+  batch InsightBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  user  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, batchId, position], map: "insights_user_batch_pos_idx")
+  @@index([batchId, position], map: "insights_batch_pos_idx")
+  @@map("insights")
+}
+
+model AiUsage {
+  userId    String   @map("user_id") @db.Uuid
+  localDate DateTime @map("local_date") @db.Date
+  count     Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, localDate])
+  @@index([localDate], map: "ai_usage_local_date_idx")
+  @@map("ai_usage")
+}
+
+model EmailNotification {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  kind         String
+  localDate    DateTime @map("local_date") @db.Date
+  status       String
+  attemptCount Int      @default(0) @map("attempt_count") @db.SmallInt
+  messageId    String?  @map("message_id")
+  errorCode    String?  @map("error_code")
+  sentAt       DateTime @default(now()) @map("sent_at") @db.Timestamptz()
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, localDate], map: "email_notifications_user_kind_date_uq")
+  @@index([userId, localDate], map: "email_notifications_user_local_date_idx")
+  @@map("email_notifications")
+}

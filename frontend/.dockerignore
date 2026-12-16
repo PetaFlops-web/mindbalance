@@ -1,0 +1,10 @@
+node_modules
+dist
+playwright-report
+test-results
+docs
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

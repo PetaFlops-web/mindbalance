@@ -1,0 +1,42 @@
+{
+  "version": "1.0.0",
+  "cautiousMarkers": [
+    "tampaknya",
+    "mungkin",
+    "terlihat",
+    "cenderung",
+    "sepertinya",
+    "mengisyaratkan"
+  ],
+  "bannedTerms": [
+    "depresi",
+    "gangguan kecemasan",
+    "anxiety disorder",
+    "bipolar",
+    "skizofrenia",
+    "ptsd",
+    "ocd",
+    "adhd",
+    "psikosis",
+    "diagnosis",
+    "didiagnosis",
+    "mendiagnosis",
+    "gangguan jiwa",
+    "gangguan mental",
+    "gangguan kejiwaan",
+    "penyakit mental",
+    "resep obat",
+    "antidepresan",
+    "dosis obat",
+    "terapi medis",
+    "pengobatan klinis",
+    "risiko bunuh diri",
+    "akan menyakiti diri",
+    "kecenderungan bunuh diri"
+  ],
+  "bannedPatterns": [
+    "\\b(kamu|anda)\\s+(menderita|mengalami|terkena|mengidap)\\s+(gangguan|penyakit)\\b",
+    "\\b(butuh|minum|konsumsi)\\s+obat\\b",
+    "\\bvonis\\b"
+  ]
+}

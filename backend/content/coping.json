@@ -1,0 +1,169 @@
+[
+  {
+    "key": "napas-4-6",
+    "title": "Napas pelan 4-6",
+    "steps": [
+      "Duduk nyaman dengan bahu rileks.",
+      "Tarik napas pelan lewat hidung selama 4 hitungan.",
+      "Hembuskan perlahan lewat mulut selama 6 hitungan dan ulangi 5 kali."
+    ],
+    "durationSec": 120,
+    "type": "breathing",
+    "triggers": ["ujian_nilai", "tugas_tenggat", "lainnya"],
+    "stress": { "min": 5, "max": 10 },
+    "energy": { "min": 1, "max": 5 }
+  },
+  {
+    "key": "napas-kotak",
+    "title": "Napas persegi 4 hitungan",
+    "steps": [
+      "Tarik napas 4 hitungan.",
+      "Tahan lembut 4 hitungan, lalu hembuskan 4 hitungan.",
+      "Jeda 4 hitungan sebelum siklus berikutnya, ulangi 4 putaran."
+    ],
+    "durationSec": 120,
+    "type": "breathing",
+    "triggers": ["tidur_kesehatan", "organisasi_kegiatan"],
+    "stress": { "min": 6, "max": 10 },
+    "energy": { "min": 1, "max": 4 }
+  },
+  {
+    "key": "grounding-5-4-3-2-1",
+    "title": "Fokus indra 5-4-3-2-1",
+    "steps": [
+      "Sebutkan dalam hati 5 benda yang terlihat di sekitarmu.",
+      "Sadari 4 tekstur yang tersentuh, 3 suara yang terdengar, 2 aroma, dan 1 napas dalam."
+    ],
+    "durationSec": 150,
+    "type": "grounding",
+    "triggers": ["ujian_nilai", "masa_depan_karier"],
+    "stress": { "min": 7, "max": 10 },
+    "energy": { "min": 1, "max": 4 }
+  },
+  {
+    "key": "sentuh-telapak",
+    "title": "Sadari pijakan kaki dan napas",
+    "steps": [
+      "Letakkan kedua telapak kaki rata di lantai.",
+      "Rasakan topangan kursi atau lantai selama 30 detik sambil menghembuskan napas panjang.",
+      "Tutup dengan minum seteguk air putih."
+    ],
+    "durationSec": 90,
+    "type": "grounding",
+    "triggers": ["keuangan", "relasi"],
+    "stress": { "min": 6, "max": 10 },
+    "energy": { "min": 1, "max": 5 }
+  },
+  {
+    "key": "regang-leher-bahu",
+    "title": "Peregangan leher dan bahu 2 menit",
+    "steps": [
+      "Putar bahu ke belakang perlahan 5 kali.",
+      "Miringkan kepala ke kanan dan kiri masing-masing 15 detik tanpa memaksa.",
+      "Tarik kedua tangan ke atas lalu turunkan sambil buang napas."
+    ],
+    "durationSec": 120,
+    "type": "movement",
+    "triggers": ["tugas_tenggat", "tidur_kesehatan"],
+    "stress": { "min": 3, "max": 9 },
+    "energy": { "min": 2, "max": 5 }
+  },
+  {
+    "key": "jalan-ringan",
+    "title": "Jalan pelan 3 menit di ruangan",
+    "steps": [
+      "Berdiri dari meja dan tinggalkan layar sejenak.",
+      "Berjalan santai mengelilingi ruangan atau koridor sambil mengayun lengan.",
+      "Kembali duduk setelah merasakan napas lebih teratur."
+    ],
+    "durationSec": 180,
+    "type": "movement",
+    "triggers": ["distraksi_digital", "tidur_kesehatan"],
+    "stress": { "min": 4, "max": 8 },
+    "energy": { "min": 2, "max": 5 }
+  },
+  {
+    "key": "urai-satu-langkah",
+    "title": "Tulis 1 langkah terkecil 5 menit",
+    "steps": [
+      "Pilih satu hal yang paling mendesak saja.",
+      "Tuliskan satu aksi yang bisa diselesaikan dalam 5 menit (misalnya buka dokumen atau tulis judul).",
+      "Kerjakan langkah kecil itu tanpa menuntut selesai semuanya."
+    ],
+    "durationSec": 180,
+    "type": "cognitive",
+    "triggers": ["tugas_tenggat", "masa_depan_karier", "lainnya"],
+    "stress": { "min": 4, "max": 9 },
+    "energy": { "min": 1, "max": 4 }
+  },
+  {
+    "key": "keluarkan-dari-kepala",
+    "title": "Catat 3 baris isi pikiran",
+    "steps": [
+      "Ambil kertas atau catatan singkat.",
+      "Tulis maksimal 3 hal yang sedang memenuhi pikiran saat ini.",
+      "Tandai satu hal yang masih bisa ditunggu sampai besok."
+    ],
+    "durationSec": 180,
+    "type": "cognitive",
+    "triggers": ["keuangan", "ujian_nilai"],
+    "stress": { "min": 5, "max": 10 },
+    "energy": { "min": 1, "max": 4 }
+  },
+  {
+    "key": "kirim-pesan-singkat",
+    "title": "Sapa satu orang yang bikin tenang",
+    "steps": [
+      "Pilih satu teman dekat atau anggota keluarga yang tepercaya.",
+      "Kirim pesan singkat sekadar menyapa atau bercerita bahwa harimu terasa padat.",
+      "Beri dirimu ruang untuk tidak memendam semuanya sendirian."
+    ],
+    "durationSec": 180,
+    "type": "social",
+    "triggers": ["relasi", "masa_depan_karier"],
+    "stress": { "min": 4, "max": 9 },
+    "energy": { "min": 1, "max": 5 }
+  },
+  {
+    "key": "atur-ulang-ekspektasi",
+    "title": "Komunikasikan batas waktu dengan jelas",
+    "steps": [
+      "Cek agenda kegiatan yang bisa digeser atau dibagi tugasnya.",
+      "Kirim kabar sopan ke tim atau rekan jika butuh waktu tambahan.",
+      "Tetapkan jam berhenti agar waktu istirahat tetap terjaga."
+    ],
+    "durationSec": 180,
+    "type": "social",
+    "triggers": ["organisasi_kegiatan", "relasi"],
+    "stress": { "min": 5, "max": 9 },
+    "energy": { "min": 2, "max": 5 }
+  },
+  {
+    "key": "jeda-layar-20",
+    "title": "Jauhkan layar dan lihat titik jauh 20 detik",
+    "steps": [
+      "Alihkan pandangan dari ponsel atau laptop ke objek berjarak minimal 6 meter.",
+      "Kedipkan mata perlahan selama 20 detik untuk meredakan lelah mata.",
+      "Tarik satu napas dalam sebelum memutuskan aktivitas berikutnya."
+    ],
+    "durationSec": 60,
+    "type": "digital",
+    "triggers": ["distraksi_digital", "tidur_kesehatan"],
+    "stress": { "min": 3, "max": 8 },
+    "energy": { "min": 1, "max": 5 }
+  },
+  {
+    "key": "mode-senyap-sebentar",
+    "title": "Aktifkan Jangan Ganggu 10 menit",
+    "steps": [
+      "Aktifkan mode senyap atau Jangan Ganggu pada ponsel selama 10 menit.",
+      "Taruh ponsel agak jauh dari jangkauan tangan.",
+      "Gunakan 10 menit ini untuk istirahat singkat atau satu tugas ringan."
+    ],
+    "durationSec": 120,
+    "type": "digital",
+    "triggers": ["distraksi_digital", "tugas_tenggat"],
+    "stress": { "min": 4, "max": 10 },
+    "energy": { "min": 2, "max": 5 }
+  }
+]

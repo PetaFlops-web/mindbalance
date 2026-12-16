@@ -1,0 +1,60 @@
+{
+  "version": "1.1.0",
+  "empatheticHeadline": "Kamu tidak sendirian. Ambil napas pelan sebentar, kami di sini menemanimu.",
+  "reassuranceNote": "Kamu tetap memegang kendali penuh. Aplikasi ini tidak memblokir akunmu, tidak membuat diagnosis, dan tidak mengirim catatanmu ke pihak mana pun.",
+  "trustedPersonPrompt": "Jika terasa terlalu berat ditanggung sendiri, pertimbangkan secara sukarela untuk berkonsultasi dengan psikolog, konselor kampus, atau bercerita kepada orang terdekat yang kamu percaya.",
+  "professionalOptions": [
+    {
+      "key": "campus-counselor",
+      "label": "Konselor atau Unit Layanan Konseling Kampus",
+      "description": "Banyak perguruan tinggi menyediakan layanan bimbingan dan konseling mahasiswa secara gratis atau terjangkau."
+    },
+    {
+      "key": "clinical-psychologist",
+      "label": "Psikolog Klinis atau Psikiater",
+      "description": "Kamu dapat mencari praktik psikolog berizin terdekat atau memanfaatkan konsultasi profesional terpercaya."
+    },
+    {
+      "key": "primary-health-facility",
+      "label": "Puskesmas atau Klinik Kesehatan Jiwa Terdekat",
+      "description": "Fasilitas kesehatan tingkat pertama terdekat juga dapat menjadi pintu awal pemeriksaan dan rujukan."
+    },
+    {
+      "key": "trusted-person",
+      "label": "Orang Terdekat yang Tepercaya",
+      "description": "Bercerita kepada teman dekat atau keluarga yang kamu percaya bisa membantu saat kamu belum siap ke layanan formal."
+    }
+  ],
+  "calmingSteps": [
+    {
+      "key": "jeda-napas-4-6",
+      "title": "Napas pelan 4-6 untuk meredakan ketegangan",
+      "durationSec": 120,
+      "steps": [
+        "Duduk atau bersandar dengan posisi senyaman mungkin.",
+        "Tarik napas pelan lewat hidung selama 4 hitungan.",
+        "Hembuskan perlahan lewat mulut selama 6 hitungan, ulangi 5 hingga 8 kali."
+      ]
+    },
+    {
+      "key": "grounding-indra",
+      "title": "Kembali ke saat ini dengan 5-4-3-2-1",
+      "durationSec": 150,
+      "steps": [
+        "Sebutkan dalam hati 5 hal yang dapat kamu lihat di sekitarmu.",
+        "Rasakan 4 hal yang bersentuhan dengan tubuhmu (kursi, lantai, pakaian).",
+        "Dengarkan 3 suara di sekitar, 2 aroma atau udara napas, lalu 1 hal yang membuatmu sedikit lebih aman saat ini."
+      ]
+    },
+    {
+      "key": "jeda-air-hangat",
+      "title": "Berhenti sejenak dan penuhi kebutuhan dasar tubuh",
+      "durationSec": 90,
+      "steps": [
+        "Minum beberapa teguk air putih secara perlahan.",
+        "Jauhkan layar sebentar jika mata dan kepalamu terasa penuh.",
+        "Kamu boleh menutup layar ini dan kembali memakai aplikasi kapan pun kamu siap."
+      ]
+    }
+  ]
+}

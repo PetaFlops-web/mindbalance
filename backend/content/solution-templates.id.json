@@ -1,0 +1,135 @@
+{
+  "version": "1.0.0",
+  "byTrigger": {
+    "tugas_tenggat": [
+      {
+        "title": "Pilih 3 prioritas utama hari ini",
+        "action": "Tulis maksimal tiga tugas terpenting di catatan kecil dan kerjakan satu hal yang paling mendesak dulu.",
+        "reason": "Mengurangi rasa kewalahan saat daftar tugas terasa menumpuk."
+      },
+      {
+        "title": "Mulai 15 menit tanpa target sempurna",
+        "action": "Pecah tugas besar menjadi langkah pembuka berdurasi 15 menit (misalnya membuat kerangka atau daftar poin).",
+        "reason": "Langkah kecil membantu mengatasi kebuntuan saat bingung mulai dari mana."
+      }
+    ],
+    "ujian_nilai": [
+      {
+        "title": "Fokus ke materi paling berbobot",
+        "action": "Daftar topik ujian dari yang paling belum dipahami, lalu pelajari satu subtopik selama 20 menit sebelum istirahat.",
+        "reason": "Belajar terarah per bagian membuat beban persiapan terasa lebih terkendali."
+      },
+      {
+        "title": "Uji pemahaman dengan rangkuman singkat",
+        "action": "Tutup catatan sebentar dan tuliskan 3 poin inti dari materi yang baru dipelajari.",
+        "reason": "Membantu memastikan poin penting menempel tanpa harus mengulang seluruh materi."
+      }
+    ],
+    "organisasi_kegiatan": [
+      {
+        "title": "Pisahkan tanggung jawab inti",
+        "action": "Catat bagian mana yang benar-benar menjadi tugasmu hari ini dan mana yang bisa dikoordinasikan dengan tim.",
+        "reason": "Membantu menjaga batas beban agar kegiatan tidak menyita seluruh waktu istirahat."
+      },
+      {
+        "title": "Sisakan ruang jeda antar jadwal",
+        "action": "Sisihkan 10 menit jeda sebelum beralih dari rapat kegiatan ke pekerjaan pribadi.",
+        "reason": "Peralihan singkat menurunkan kelelahan kognitif di hari yang padat."
+      }
+    ],
+    "keuangan": [
+      {
+        "title": "Catat pos mendesak minggu ini saja",
+        "action": "Pisahkan pengeluaran wajib beberapa hari ke depan dari keinginan yang bisa ditunda minggu depan.",
+        "reason": "Mempersempit fokus ke satu minggu mengurangi kecemasan berlebih terhadap jangka panjang."
+      },
+      {
+        "title": "Cari satu langkah penyesuaian kecil",
+        "action": "Tentukan satu pos kecil yang bisa dihemat minggu ini atau komunikasikan kebutuhan mendesak ke pihak tepercaya.",
+        "reason": "Satu langkah nyata terasa lebih ringan daripada memikirkan semuanya sekaligus."
+      }
+    ],
+    "relasi": [
+      {
+        "title": "Beri jeda sebelum merespons",
+        "action": "Jika percakapan terasa memanas, tunda membalas 15 menit dan tarik napas pelan sebelum menyusun kata.",
+        "reason": "Jeda singkat membantu menjaga komunikasi tetap tenang."
+      },
+      {
+        "title": "Sampaikan satu kebutuhan secara jelas",
+        "action": "Ungkapkan apa yang sedang kamu rasakan atau butuhkan dalam satu kalimat singkat kepada orang yang tepat.",
+        "reason": "Kejelasan sederhana membantu mengurangi salah paham."
+      }
+    ],
+    "tidur_kesehatan": [
+      {
+        "title": "Turunkan beban non-esensial malam ini",
+        "action": "Geser pekerjaan yang tidak mendesak ke esok pagi agar waktu tidur malam ini tidak ikut terpotong.",
+        "reason": "Pemulihan fisik yang cukup membantu menstabilkan stres pada hari berikutnya."
+      },
+      {
+        "title": "Penuhi kebutuhan dasar sekarang",
+        "action": "Minum segelas air, makan teratur, dan jauhkan layar setidaknya 20 menit sebelum tidur.",
+        "reason": "Langkah sederhana mendukung kebugaran dasar di tengah pekan sibuk."
+      }
+    ],
+    "distraksi_digital": [
+      {
+        "title": "Jauhkan ponsel satu jangkauan lengan",
+        "action": "Aktifkan mode hening dan letakkan ponsel terbalik selama 20 menit saat mengerjakan hal penting.",
+        "reason": "Hambatan fisik kecil efektif mengurangi dorongan memeriksa notifikasi."
+      },
+      {
+        "title": "Tentukan waktu khusus buka media sosial",
+        "action": "Jadwalkan jeda 5–10 menit setelah satu blok pekerjaan selesai agar tidak menyela di tengah jalan.",
+        "reason": "Memberi batas yang jelas lebih mudah daripada melarang total."
+      }
+    ],
+    "masa_depan_karier": [
+      {
+        "title": "Tarik fokus kembali ke langkah minggu ini",
+        "action": "Pilih satu keterampilan, berkas, atau hal kecil yang bisa disiapkan minggu ini saja tanpa membebani seluruh rencana tahunan.",
+        "reason": "Mengubah kekhawatiran besar menjadi satu aksi dekat menjaga energi tetap stabil."
+      },
+      {
+        "title": "Catat hal yang bisa dan tidak bisa dikendalikan",
+        "action": "Pisahkan faktor di luar kendali saat ini agar tenaga cukup tercurah ke hal yang bisa dilakukan sekarang.",
+        "reason": "Membantu mengurangi beban pikiran yang berulang."
+      }
+    ],
+    "lainnya": [
+      {
+        "title": "Petakan satu hal yang paling mengganggu hari ini",
+        "action": "Tulis secara ringkas bagian mana dari situasi sekarang yang paling perlu ditangani lebih dulu dalam 15 menit.",
+        "reason": "Memberi nama yang spesifik membuat sumber tekanan terasa lebih mudah diurai."
+      },
+      {
+        "title": "Ambil jeda pemulihan sebelum lanjut",
+        "action": "Berikan waktu 5 menit untuk menenangkan diri atau berbicara dengan orang yang kamu percaya bila terasa berat.",
+        "reason": "Menjaga ruang napas membantu berpikir lebih jernih."
+      }
+    ]
+  },
+  "lowEnergyFallback": {
+    "title": "Prioritaskan pemulihan dan kurangi target harian",
+    "action": "Energimu cenderung rendah, jadi pilih maksimal satu tugas ringan hari ini dan jadwalkan istirahat lebih awal.",
+    "reason": "Menyesuaikan target saat energi 1–2 mencegah kelelahan berlanjut."
+  },
+  "highStressFallback": {
+    "title": "Tenangkan tubuh dulu sebelum mengambil keputusan besar",
+    "action": "Lakukan latihan napas pelan 2 menit atau grounding dari menu Saran Coping sebelum melanjutkan aktivitas.",
+    "reason": "Saat stres berada di 8–10, menenangkan diri lebih dulu membantu menurunkan ketegangan."
+  },
+  "generalFallback": [
+    {
+      "title": "Tetap catat kondisi harian secara singkat",
+      "action": "Luangkan 30 detik setiap hari untuk mencatat suasana hati, energi, dan pemicu agar polamu makin terbaca.",
+      "reason": "Catatan rutin membantu melihat perubahan dari minggu ke minggu."
+    },
+    {
+      "title": "Jaga satu kebiasaan pemulihan ringan",
+      "action": "Sisipkan satu aktivitas coping singkat yang paling nyaman untukmu di sela kesibukan hari ini.",
+      "reason": "Jeda kecil yang konsisten membantu menjaga keseimbangan harian."
+    }
+  ]
+}

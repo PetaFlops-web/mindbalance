@@ -1,0 +1,16 @@
+docs/
+**/docs/
+AGENT.md
+ui_ux_MindBalance.figcraft
+
+.env
+.env.*
+!.env.example
+
+node_modules/
+dist/
+coverage/
+*.log
+
+.DS_Store
+Thumbs.db

@@ -1,0 +1,27 @@
+{
+  "instrument": "who5",
+  "instrumentVersion": "who5-id-latifa2023-v1",
+  "timeframePrompt": "Selama dua minggu terakhir...",
+  "citation": "World Health Organization. The World Health Organization-Five Well-Being Index (WHO-5). Geneva: World Health Organization; 2024. Licence: CC BY-NC-SA 3.0 IGO",
+  "translationDisclaimer": "Terjemahan ini bukan buatan WHO. Edisi bahasa Inggris asli dari WHO adalah edisi yang mengikat dan otentik.",
+  "source": "Latifa, R., Chang, K., Liem, A., Idriyani, N., Roebiyanto, A., Rahmah, M., dan Puri, V. G. S. (2023). Indonesian Version of WHO-5 Well-being Index Amidst COVID-19 Pandemic Settings: Scale Validation and Standardisation. JP3I, 12(2), 145-161. Appendix A.",
+  "logoAllowed": false,
+  "options": [
+    { "value": 0, "label": "Tidak pernah" },
+    { "value": 1, "label": "Terkadang" },
+    { "value": 2, "label": "Kurang sering" },
+    { "value": 3, "label": "Sering" },
+    { "value": 4, "label": "Sering sekali" },
+    { "value": 5, "label": "Setiap saat" }
+  ],
+  "items": [
+    { "index": 1, "text": "Saya merasa ceria dan bersemangat" },
+    { "index": 2, "text": "Saya merasa tenang dan rileks" },
+    { "index": 3, "text": "Saya merasa aktif dan penuh semangat" },
+    { "index": 4, "text": "Saya bangun dengan perasaan segar dan cukup istirahat" },
+    {
+      "index": 5,
+      "text": "Kehidupan sehari-hari saya dipenuhi dengan hal-hal yang menarik minat saya"
+    }
+  ]
+}
