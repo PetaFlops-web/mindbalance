@@ -185,7 +185,7 @@ describe('Komponen UI v2 (Beranda & Bantuan)', () => {
     }
   }, 15_000);
 
-  it('Perkembangan mengarahkan tombol "Coba saran ini" pada Langkah kecil ke /coping', async () => {
+  it('Perkembangan membuka detail insight AI dan alasan saat tombol "Coba saran ini" diklik', async () => {
     fetchMock.mockImplementation(async (url: string) => {
       if (url.endsWith('/meta')) {
         return new Response(
@@ -308,18 +308,24 @@ describe('Komponen UI v2 (Beranda & Bantuan)', () => {
               status: 'ready',
               daysWithCheckin: 6,
               required: 5,
-              items: [],
+              items: [
+                {
+                  id: 'ins-1',
+                  type: 'top_trigger',
+                  text: 'Tugas dan tenggat paling sering muncul saat stresmu sedang naik.',
+                },
+              ],
               solutions: [
                 {
                   title: 'Bagi Prioritas Tugas',
                   action: 'Tuliskan tiga hal paling penting hari ini.',
-                  reason: 'Membantu fokus.',
+                  reason: 'Membantu fokus di tengah tenggat.',
                   source: 'ai',
                 },
                 {
                   title: 'Ambil Jeda Napas',
                   action: 'Duduk santai sambil merasakan tarikan napas.',
-                  reason: 'Menurunkan ketegangan.',
+                  reason: 'Menurunkan ketegangan sesaat.',
                   source: 'ai',
                 },
               ],
@@ -341,14 +347,30 @@ describe('Komponen UI v2 (Beranda & Bantuan)', () => {
     expect(await screen.findByText('Napas pelan 4-6')).toBeInTheDocument();
     expect(screen.getByText('+1,5')).toBeInTheDocument();
 
-    const tryLinks = screen.getAllByRole('link', { name: /coba saran ini/i });
-    expect(tryLinks).toHaveLength(2);
-    for (const link of tryLinks) {
-      expect(link).toHaveAttribute('href', '/coping');
-    }
+    const tryButtons = screen.getAllByRole('button', { name: /coba saran ini/i });
+    expect(tryButtons).toHaveLength(2);
+
+    const user = userEvent.setup();
+    await user.click(tryButtons[0]!);
+    expect(await screen.findByRole('dialog', { name: /bagi prioritas tugas/i })).toBeInTheDocument();
+    expect(screen.getByText('Membantu fokus di tengah tenggat.')).toBeInTheDocument();
+    expect(
+      screen.getAllByText('Tugas dan tenggat paling sering muncul saat stresmu sedang naik.').length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('link', { name: /catat di refleksi/i })).toHaveAttribute(
+      'href',
+      '/refleksi',
+    );
+    expect(screen.getByRole('link', { name: /buka latihan coping lain/i })).toHaveAttribute(
+      'href',
+      '/coping',
+    );
+    await user.click(screen.getByRole('button', { name: /^tutup$/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
 
     // Uji toggle rentang 30 hari pada TrendLineChartCard
-    const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /30 hari/i }));
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(

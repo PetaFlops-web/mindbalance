@@ -52,5 +52,6 @@ export type TrendsData = Schemas['TrendsData'];
 export type InsightType = Schemas['InsightType'];
 export type InsightStatus = Schemas['InsightStatus'];
 export type InsightPublicItem = Schemas['InsightPublicItem'];
+export type InsightSolutionItem = Schemas['InsightSolutionItem'];
 export type InsightsDailyData = Schemas['InsightsDailyData'];
 export type InsightExplanationData = Schemas['InsightExplanationData'];
