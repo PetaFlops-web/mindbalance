@@ -1,5 +1,5 @@
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Button, Card } from '../../../common/ui';
+import { Button, Card, LoadingState } from '../../../common/ui';
 import { useMeQuery } from '../../auth/api';
 import { useSubmitAssessmentMutation, useWho5CatalogQuery } from '../api';
 import { Who5Form } from '../components/Who5Form';
@@ -16,18 +16,22 @@ export function BaselineWho5Page() {
 
   if (isLoading) {
     return (
-      <Card className="mx-auto max-w-xl text-center">
-        <p className="text-base text-[var(--text-2)]">Memuat pertanyaan WHO-5...</p>
-      </Card>
+      <LoadingState
+        fullPage
+        message="Memuat pertanyaan WHO-5..."
+        hint="Sebentar ya, kami sedang menyiapkan 5 pertanyaan singkat untukmu."
+      />
     );
   }
 
   if (isError || !catalog) {
     return (
-      <Card className="mx-auto flex max-w-xl flex-col items-center gap-4 text-center">
-        <p className="text-base text-[var(--text-1)]">Belum berhasil memuat kuesioner awal.</p>
-        <Button onClick={() => void refetch()}>Coba lagi</Button>
-      </Card>
+      <div className="px-4 py-10">
+        <Card className="mx-auto flex max-w-xl flex-col items-center gap-4 text-center">
+          <p className="text-base text-[var(--text-1)]">Belum berhasil memuat kuesioner awal.</p>
+          <Button onClick={() => void refetch()}>Coba lagi</Button>
+        </Card>
+      </div>
     );
   }
 

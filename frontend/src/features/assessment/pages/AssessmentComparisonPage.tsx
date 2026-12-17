@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatDateId } from '../../../common/lib/date';
-import { AlertBanner, Button, Card } from '../../../common/ui';
+import { AlertBanner, Button, Card, LoadingState } from '../../../common/ui';
 import { useAssessmentsHistoryQuery } from '../api';
 
 interface Who5TooltipPayload {
@@ -36,11 +36,7 @@ export function AssessmentComparisonPage() {
   const { data, isLoading, isError, refetch } = useAssessmentsHistoryQuery();
 
   if (isLoading) {
-    return (
-      <Card className="w-full text-center">
-        <p className="text-base text-[#6c6b7e]">Memuat hasil pengukuran WHO-5...</p>
-      </Card>
-    );
+    return <LoadingState message="Memuat hasil pengukuran WHO-5..." />;
   }
 
   if (isError || !data) {

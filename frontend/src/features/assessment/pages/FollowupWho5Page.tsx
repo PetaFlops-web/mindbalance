@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Button, Card } from '../../../common/ui';
+import { Button, Card, LoadingState } from '../../../common/ui';
 import { useSubmitAssessmentMutation, useWho5CatalogQuery } from '../api';
 import { Who5Form } from '../components/Who5Form';
 
@@ -10,9 +10,10 @@ export function FollowupWho5Page() {
 
   if (isLoading) {
     return (
-      <Card className="w-full text-center">
-        <p className="text-base text-[var(--text-2)]">Memuat pertanyaan pengukuran ulang...</p>
-      </Card>
+      <LoadingState
+        message="Memuat pertanyaan pengukuran ulang..."
+        hint="Sebentar ya, kami sedang menyiapkan kuesioner pembandingmu."
+      />
     );
   }
 
@@ -32,6 +33,7 @@ export function FollowupWho5Page() {
       catalog={catalog}
       isSubmitting={submitAssessment.isPending}
       submitLabel="Simpan pengukuran ulang"
+      variant="embedded"
       onSubmit={async (answers) => {
         await submitAssessment.mutateAsync({
           kind: 'followup',
