@@ -101,6 +101,57 @@
   border-radius: var(--radius-subcard);
 }
 
+@keyframes mb-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes mb-ripple {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.72;
+  }
+  75% {
+    transform: scale(1.25);
+    opacity: 0.14;
+  }
+  100% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+}
+
+@keyframes mb-shimmer {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.mb-animate-float {
+  animation: mb-float 3s ease-in-out infinite;
+}
+
+.mb-animate-ripple {
+  animation: mb-ripple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.mb-animate-ripple-delay {
+  animation: mb-ripple 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.9s infinite;
+}
+
+.mb-animate-shimmer {
+  animation: mb-shimmer 1.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import type { MeProfile } from '../../common/api/types';
-import { Button, Card } from '../../common/ui';
+import { Button, Card, LoadingState } from '../../common/ui';
 import { useMeQuery } from '../../features/auth/api';
 
 export function resolveNextOnboardingPath(me: MeProfile): string {
@@ -13,11 +13,11 @@ export function resolveNextOnboardingPath(me: MeProfile): string {
 
 function GuardLoading() {
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-md items-center justify-center p-4">
-      <Card className="w-full text-center">
-        <p className="text-base font-medium text-[var(--text-2)]">Menyiapkan ruangmu...</p>
-      </Card>
-    </div>
+    <LoadingState
+      fullPage
+      message="Menyiapkan ruangmu..."
+      hint="Tarik napas pelan sejenak, ruang tenangmu segera siap."
+    />
   );
 }
 

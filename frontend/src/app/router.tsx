@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Card } from '../common/ui';
+import { LoadingState } from '../common/ui';
 import { LandingPage } from '../features/auth/LandingPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
@@ -78,9 +78,11 @@ function LazyRoute({ children }: { children: ReactNode }) {
   return (
     <Suspense
       fallback={
-        <Card className="mx-auto max-w-xl text-center">
-          <p className="text-base text-[var(--text-2)]">Memuat halaman...</p>
-        </Card>
+        <LoadingState
+          fullPage
+          message="Memuat halaman..."
+          hint="Sebentar ya, kami sedang merapikan tampilan untukmu."
+        />
       }
     >
       {children}
@@ -103,20 +105,6 @@ export function AppRouter() {
               element={
                 <LazyRoute>
                   <HelpNowPage />
-                </LazyRoute>
-              }
-            />
-            <Route
-              path="/bantuan/direktori"
-              element={
-                <LazyRoute>
-                  <FeatureGateNoticePage
-                    badge="Segera Hadir · F11"
-                    title="Direktori Bantuan Terverifikasi"
-                    description="Daftar layanan konselor kampus, layanan psikologi, dan hotline terverifikasi akan tampil di sini setelah layanan direktori backend dan verifikasi kontak selesai."
-                    backTo="/bantuan/sekarang"
-                    backLabel="Buka panduan menenangkan diri"
-                  />
                 </LazyRoute>
               }
             />

@@ -5,5 +5,7 @@ export * from './Card';
 export * from './Chip';
 export * from './Dialog';
 export * from './Input';
+export * from './LoadingState';
 export * from './MoodDroplet';
+export * from './SegmentedBar';
 export * from './SliderWithChips';

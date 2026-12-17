@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 
-function isPublicShellRoute(pathname: string): boolean {
+function isHiddenHelpFabRoute(pathname: string): boolean {
   return (
     pathname === '/' ||
     pathname === '/daftar' ||
@@ -13,29 +13,21 @@ function isPublicShellRoute(pathname: string): boolean {
 
 /**
  * Tombol bantuan satu ketukan yang dirender di root (di luar Outlet)
- * dalam landmark <aside> agar selalu tersedia di desktop & mobile.
+ * dalam landmark <aside> dan hanya tampil saat pengguna berada di dalam aplikasi utama (sudah login).
  */
 export function HelpFab() {
   const location = useLocation();
-  const isOnHelpNow = location.pathname === '/bantuan/sekarang';
 
-  if (isOnHelpNow) {
+  if (isHiddenHelpFabRoute(location.pathname)) {
     return null;
   }
-
-  const bottomClass = isPublicShellRoute(location.pathname)
-    ? 'bottom-4 md:bottom-7'
-    : 'bottom-24 md:bottom-7';
 
   return (
     <aside aria-label="Bantuan cepat">
       <Link
         to="/bantuan/sekarang"
         aria-label="Butuh bantuan sekarang"
-        className={[
-          'fixed right-4 z-40 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--help-fab-bg)] px-4 py-2 text-sm font-semibold text-[var(--help-fab-text)] shadow-md transition-colors hover:bg-[var(--help-fab-hover)] md:right-8 md:min-h-[46px] md:px-5 md:py-2.5',
-          bottomClass,
-        ].join(' ')}
+        className="fixed right-4 bottom-24 z-40 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--help-fab-bg)] px-4 py-2 text-sm font-semibold text-[var(--help-fab-text)] shadow-md transition-colors hover:bg-[var(--help-fab-hover)] md:right-8 md:bottom-7 md:min-h-[46px] md:px-5 md:py-2.5"
       >
         <svg
           className="h-5 w-5 shrink-0"

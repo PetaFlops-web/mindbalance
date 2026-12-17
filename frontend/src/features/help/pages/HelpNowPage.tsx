@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card } from '../../../common/ui';
+import { Button, Card, LoadingState } from '../../../common/ui';
 import { useHelpGuideQuery } from '../api';
 
 export function HelpNowPage() {
@@ -55,9 +55,7 @@ export function HelpNowPage() {
       <div className="grid items-start gap-6 lg:grid-cols-[1.55fr_1fr]">
         <div className="flex flex-col gap-4">
           {isLoading ? (
-            <Card tone="white" className="p-8 text-center">
-              <p className="text-base text-[var(--text-2)]">Memuat panduan menenangkan diri...</p>
-            </Card>
+            <LoadingState message="Memuat panduan menenangkan diri..." />
           ) : isError || !data || !currentGroup ? (
             <Card
               tone="white"
@@ -181,18 +179,14 @@ export function HelpNowPage() {
           </div>
 
           <div className="rounded-[20px] border border-[var(--border-subtle)] bg-white p-5 shadow-xs">
-            <p className="text-base font-bold text-[var(--text-1)]">Hubungi layanan bantuan</p>
+            <p className="text-base font-bold text-[var(--text-1)]">
+              Saran layanan yang bisa dihubungi
+            </p>
             <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-2)]">
-              Konselor kampus, layanan psikologi terdekat, atau hotline dukungan darurat yang
-              terverifikasi.
+              Kamu dapat menghubungi konselor kampus, psikolog klinis, Puskesmas atau klinik
+              terdekat, maupun layanan darurat 119 / 112 kapan pun merasa membutuhkannya.
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5">
-              <Link
-                to="/bantuan/direktori"
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--accent-deep)] px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[var(--accent-deep-hover)]"
-              >
-                Buka direktori bantuan
-              </Link>
               <Link
                 to="/beranda"
                 className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--accent-deep)] bg-white px-5 py-2 text-sm font-semibold text-[var(--accent-deep)] hover:bg-[var(--accent-tint)]"

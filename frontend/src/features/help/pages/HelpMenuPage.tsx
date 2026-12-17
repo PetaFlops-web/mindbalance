@@ -266,15 +266,6 @@ export function HelpMenuPage() {
           >
             Buka panduan darurat & kontak 119/112
           </Link>
-          <span className="text-[var(--text-2)]" aria-hidden="true">
-            ·
-          </span>
-          <Link
-            to="/bantuan/direktori"
-            className="font-semibold text-[var(--accent-deep)] underline-offset-4 hover:underline"
-          >
-            Status direktori terverifikasi
-          </Link>
         </div>
       </Card>
 
