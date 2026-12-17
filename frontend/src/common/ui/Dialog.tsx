@@ -109,7 +109,7 @@ export function Dialog({
         ref={panelRef}
         tabIndex={-1}
         className={[
-          'mb-card-white w-full max-h-[92vh] overflow-y-auto rounded-t-[24px] rounded-b-none p-6 focus:outline-none sm:rounded-[20px] sm:p-7',
+          'mb-card-white w-full max-h-[92vh] overflow-x-hidden overflow-y-auto rounded-t-[24px] rounded-b-none p-6 focus:outline-none sm:rounded-[20px] sm:p-7',
           maxWidthClass,
         ].join(' ')}
       >

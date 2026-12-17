@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getFriendlyErrorMessage, isApiError } from '../../../common/api/errors';
 import type { CreateCheckinData, TriggerCategory } from '../../../common/api/types';
-import { AlertBanner, Button, Chip, Dialog } from '../../../common/ui';
+import { AlertBanner, Button, Chip, Dialog, MoodDroplet, type MoodDropletVariant } from '../../../common/ui';
 import { useMetaQuery } from '../../auth/api';
 import {
   useCreateCheckinMutation,
@@ -17,53 +17,13 @@ import {
   type CheckinDraft,
 } from '../draftStorage';
 
-function MoodFaceIcon({ value }: { value: number }): ReactNode {
-  switch (value) {
-    case 1:
-      return (
-        <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M8.5 9.5l2 1-2 1M15.5 9.5l-2 1 2 1" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M8.5 16c1-1.5 2.2-2 3.5-2s2.5.5 3.5 2" strokeLinecap="round" />
-        </svg>
-      );
-    case 2:
-      return (
-        <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <circle cx="9" cy="10" r="0.9" fill="currentColor" />
-          <circle cx="15" cy="10" r="0.9" fill="currentColor" />
-          <path d="M9 15.5c.9-1 1.9-1.5 3-1.5s2.1.5 3 1.5" strokeLinecap="round" />
-        </svg>
-      );
-    case 3:
-      return (
-        <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <circle cx="9" cy="10" r="0.9" fill="currentColor" />
-          <circle cx="15" cy="10" r="0.9" fill="currentColor" />
-          <line x1="9" y1="15" x2="15" y2="15" strokeLinecap="round" />
-        </svg>
-      );
-    case 4:
-      return (
-        <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <circle cx="9" cy="10" r="0.9" fill="currentColor" />
-          <circle cx="15" cy="10" r="0.9" fill="currentColor" />
-          <path d="M9 14.5c.9 1.1 1.9 1.6 3 1.6s2.1-.5 3-1.6" strokeLinecap="round" />
-        </svg>
-      );
-    default:
-      return (
-        <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M8 10.5c.4-.7 1-.9 1.6-.5M14.4 10c.6-.4 1.2-.2 1.6.5" strokeLinecap="round" />
-          <path d="M8.5 14c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2" strokeLinecap="round" />
-        </svg>
-      );
-  }
-}
+const CHECKIN_MOOD_DROPLET: Record<number, MoodDropletVariant> = {
+  1: 'cemas',
+  2: 'capek',
+  3: 'biasa',
+  4: 'baik',
+  5: 'tenang',
+};
 
 export const MOOD_OPTIONS_V2: { value: number; label: string }[] = [
   { value: 1, label: 'Sangat buruk' },
@@ -167,8 +127,8 @@ export function CheckinStepPanel({ onSuccess, onClose, headingId }: CheckinStepP
       {/* 1. Suasana hati */}
       <fieldset className="flex flex-col gap-2.5">
         <legend className="text-sm font-bold text-[var(--text-1)]">Suasana hati</legend>
-        <div className="grid grid-cols-5 gap-2">
-          {MOOD_OPTIONS_V2.map((opt) => {
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-2">
+          {MOOD_OPTIONS_V2.map((opt, index) => {
             const isSelected = draft.touchedMood && draft.mood === opt.value;
             return (
               <button
@@ -184,15 +144,20 @@ export function CheckinStepPanel({ onSuccess, onClose, headingId }: CheckinStepP
                   }))
                 }
                 className={[
-                  'flex min-h-[82px] flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2.5 text-center transition-colors cursor-pointer',
+                  'flex min-h-[86px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-white px-2 py-2.5 text-center transition cursor-pointer',
+                  index === MOOD_OPTIONS_V2.length - 1 ? 'col-span-2 sm:col-span-1' : '',
                   isSelected
-                    ? 'bg-[var(--accent)] font-bold text-[var(--accent-text)] shadow-xs'
-                    : 'bg-[var(--surface-soft)] text-[var(--text-2)] hover:bg-[var(--accent-tint)]',
+                    ? 'border-2 border-[var(--text-1)] font-bold text-[var(--text-1)] shadow-xs'
+                    : 'border border-[var(--border-subtle)] text-[var(--text-slate)] hover:border-[var(--accent-deep)]/40 hover:bg-[var(--surface-soft)]/60',
                 ].join(' ')}
               >
-                <MoodFaceIcon value={opt.value} />
-                <span className="text-[11px] font-semibold leading-tight">{opt.value}</span>
-                <span className="text-[11px] leading-tight">{opt.label}</span>
+                <MoodDroplet mood={CHECKIN_MOOD_DROPLET[opt.value] ?? 'biasa'} className="h-9 w-7" />
+                <span className="text-xs font-semibold leading-tight text-[var(--text-1)]">
+                  {opt.label}
+                </span>
+                <span className="text-[11px] font-medium leading-none text-[var(--text-2)]">
+                  {opt.value}/5
+                </span>
               </button>
             );
           })}
@@ -477,7 +442,7 @@ export function CheckinFlowModal({ open, onClose }: CheckinFlowModalProps) {
       onClose={handleClose}
       title={step === 1 ? 'Check-in Harian' : 'Apa yang paling membebani?'}
       hideHeader
-      maxWidthClass="max-w-lg"
+      maxWidthClass="max-w-2xl"
     >
       {step === 1 || !createdCheckin ? (
         <CheckinStepPanel onSuccess={handleStep1Success} onClose={handleClose} />

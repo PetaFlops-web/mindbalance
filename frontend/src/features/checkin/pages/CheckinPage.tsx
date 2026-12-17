@@ -6,7 +6,7 @@ export function CheckinPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="mx-auto w-full max-w-xl">
+    <div className="mx-auto w-full max-w-2xl">
       <Card tone="white" className="p-6 sm:p-8">
         <CheckinStepPanel
           onSuccess={(created) =>

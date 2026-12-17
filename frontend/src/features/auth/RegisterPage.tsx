@@ -55,61 +55,87 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md">
+    <div className="mx-auto w-full max-w-md lg:max-w-4xl">
       {/* Layout selaras ui_ux_MindBalance.figcraft (frame id: 693) */}
-      <Card tone="glass" className="rounded-[32px] bg-[#f8f8fd]/95 p-7 shadow-xl sm:p-10">
-        <h1 className="text-2xl font-bold text-[var(--text-1)] sm:text-3xl">Buat akunmu</h1>
-        <p className="mt-1.5 text-base text-[var(--text-2)]">Cukup email dan kata sandi.</p>
+      <Card tone="white" noPadding className="grid overflow-hidden lg:grid-cols-[0.95fr_1.05fr]">
+        <div className="hidden flex-col justify-between gap-6 border-r border-[var(--border-subtle)] bg-[var(--surface-tint)]/65 p-10 lg:flex">
+          <div className="flex flex-col gap-4">
+            <span className="inline-flex w-fit rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-[var(--accent-deep)] shadow-2xs">
+              Langkah awal yang ringan
+            </span>
+            <h2 className="text-2xl font-bold leading-snug text-[var(--text-1)]">
+              Mulai bangun kesadaran diri dengan ritme yang ramah.
+            </h2>
+            <ul className="flex flex-col gap-2.5 text-sm leading-relaxed text-[var(--text-2)]">
+              <li>1. Konfirmasi usia 18+ dan persetujuan privasi yang transparan.</li>
+              <li>2. Isi pengukuran awal WHO-5 sebagai titik patokan dirimu.</li>
+              <li>3. Catat check-in 30 detik dan dapatkan saran coping harian.</li>
+            </ul>
+          </div>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 flex flex-col gap-4" noValidate>
-          {fieldError ? (
-            <AlertBanner tone="warm">
-              <p>{fieldError}</p>
-            </AlertBanner>
-          ) : null}
+          <div className="rounded-2xl bg-white/85 p-4 text-sm text-[var(--text-slate)]">
+            <p className="font-semibold text-[var(--text-1)]">Kendali data penuh</p>
+            <p className="mt-1 leading-relaxed text-[var(--text-2)]">
+              Kamu selalu bisa mengekspor seluruh catatan JSON atau menghapus akun permanen kapan
+              pun.
+            </p>
+          </div>
+        </div>
 
-          <Input
-            label="Email"
-            type="email"
-            autoComplete="email"
-            placeholder="nama@kampus.ac.id"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+        <div className="p-6 sm:p-8 lg:p-10">
+          <h1 className="text-2xl font-bold text-[var(--text-1)] sm:text-3xl">Buat akunmu</h1>
+          <p className="mt-1.5 text-base text-[var(--text-2)]">Cukup email dan kata sandi.</p>
 
-          <Input
-            label="Kata sandi"
-            type="password"
-            autoComplete="new-password"
-            placeholder="Minimal 8 karakter"
-            hint="Minimal 8 karakter"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 flex flex-col gap-4" noValidate>
+            {fieldError ? (
+              <AlertBanner tone="warm">
+                <p>{fieldError}</p>
+              </AlertBanner>
+            ) : null}
 
-          <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2.5 py-1 text-sm text-[var(--text-slate)]">
-            <input
-              type="checkbox"
-              checked={isAdultConfirmed}
-              onChange={(e) => setIsAdultConfirmed(e.target.checked)}
-              className="h-4.5 w-4.5 shrink-0 accent-[var(--accent-deep)]"
+            <Input
+              label="Email"
+              type="email"
+              autoComplete="email"
+              placeholder="nama@kampus.ac.id"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
             />
-            <span>Saya berusia 18 tahun atau lebih</span>
-          </label>
 
-          <Button type="submit" loading={registerMutation.isPending} className="mt-2 w-full">
-            Lanjut
-          </Button>
-        </form>
+            <Input
+              label="Kata sandi"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Buat kata sandi"
+              hint="Minimal 8 karakter"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
 
-        <p className="mt-5 text-center text-sm text-[var(--text-2)]">
-          Sudah punya akun?{' '}
-          <Link to="/masuk" className="font-semibold text-[var(--accent-deep)] hover:underline">
-            Masuk
-          </Link>
-        </p>
+            <label className="flex min-h-[44px] cursor-pointer items-center justify-start gap-2.5 py-1 text-sm text-[var(--text-slate)]">
+              <input
+                type="checkbox"
+                checked={isAdultConfirmed}
+                onChange={(e) => setIsAdultConfirmed(e.target.checked)}
+                className="h-4.5 w-4.5 shrink-0 accent-[var(--accent-deep)]"
+              />
+              <span>Saya berusia 18 tahun atau lebih</span>
+            </label>
+
+            <Button type="submit" loading={registerMutation.isPending} className="mt-2 w-full">
+              Lanjut
+            </Button>
+          </form>
+
+          <p className="mt-5 text-center text-sm text-[var(--text-2)]">
+            Sudah punya akun?{' '}
+            <Link to="/masuk" className="font-semibold text-[var(--accent-deep)] hover:underline">
+              Masuk
+            </Link>
+          </p>
+        </div>
       </Card>
     </div>
   );
