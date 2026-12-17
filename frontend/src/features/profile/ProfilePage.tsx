@@ -25,7 +25,6 @@ export function ProfilePage() {
   const navigate = useNavigate();
   const { data: me } = useMeQuery();
   const updateSettings = useUpdateSettingsMutation();
-  const deleteAccount = useDeleteAccountMutation();
   const logout = useLogoutMutation();
 
   const [dailyReminder, setDailyReminder] = useState<boolean>(() => readStoredReminder());
@@ -40,6 +39,8 @@ export function ProfilePage() {
   const [confirmWord, setConfirmWord] = useState('');
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const deleteAccount = useDeleteAccountMutation();
 
   if (!me) return null;
 
@@ -122,7 +123,7 @@ export function ProfilePage() {
     try {
       await deleteAccount.mutateAsync({ password: deletePassword });
       setDeleteModalOpen(false);
-      navigate('/', { replace: true });
+      window.location.replace('/');
     } catch (err) {
       setDeleteError(getFriendlyErrorMessage(err, 'Kata sandi tidak sesuai.'));
     }

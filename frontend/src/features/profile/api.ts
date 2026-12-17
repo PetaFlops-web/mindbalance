@@ -29,8 +29,11 @@ export function useDeleteAccountMutation() {
       });
     },
     onSuccess: () => {
-      queryClient.setQueryData(queryKeys.me, null);
-      queryClient.clear();
+      // Hapus cache data sensitif tanpa mengosongkan `me` dulu agar RequireOnboarded
+      // tidak membalap ke /masuk sebelum redirect penuh ke /.
+      queryClient.removeQueries({
+        predicate: (q) => q.queryKey[0] !== 'me',
+      });
     },
   });
 }
