@@ -5,6 +5,8 @@ import { disconnectPrisma, prisma } from '../../src/db/prisma.js';
 import {
   DEMO_USER_EMAIL,
   DEMO_USER_PASSWORD,
+  SHOWCASE_USER_EMAIL,
+  SHOWCASE_USER_PASSWORD,
   seedDemoData,
 } from '../../src/scripts/seedDemo.js';
 
@@ -52,5 +54,45 @@ describe('F13 Integration: seedDemo idempotency & demo account walkthrough', () 
     expect(insightsRes.status).toBe(200);
     expect(insightsRes.body.data.status).toBe('ready');
     expect(insightsRes.body.data.solutions).toHaveLength(3);
+
+    // Verifikasi akun showcase farrel_ady_rangga@mhs.teknokrat.ac.id (minggu 1 stres tinggi -> minggu 2 membaik, WHO-5 naik)
+    expect(await prisma.user.count({ where: { email: SHOWCASE_USER_EMAIL } })).toBe(1);
+    const farrelLogin = await request(app)
+      .post('/api/auth/login')
+      .set(CSRF_HEADERS)
+      .send({ email: SHOWCASE_USER_EMAIL, password: SHOWCASE_USER_PASSWORD });
+    expect(farrelLogin.status).toBe(200);
+    const farrelCookie = farrelLogin.headers['set-cookie'] as unknown as string[];
+
+    const farrelTrends = await request(app)
+      .get('/api/trends?range=week')
+      .set('Cookie', farrelCookie);
+    expect(farrelTrends.status).toBe(200);
+    expect(farrelTrends.body.data.weeklyComparison.direction).toBe('lower');
+    expect(farrelTrends.body.data.weeklyComparison.currentWeek.avgStress).toBeLessThan(
+      farrelTrends.body.data.weeklyComparison.previousWeek.avgStress,
+    );
+
+    const farrelAssessments = await request(app)
+      .get('/api/assessments')
+      .set('Cookie', farrelCookie);
+    expect(farrelAssessments.status).toBe(200);
+    expect(farrelAssessments.body.data.baseline.scorePct).toBe(28);
+    expect(farrelAssessments.body.data.followups).toHaveLength(2);
+    expect(farrelAssessments.body.data.comparison.deltaPct).toBe(48);
+
+    const farrelSummary = await request(app)
+      .get('/api/day-summary')
+      .set('Cookie', farrelCookie);
+    expect(farrelSummary.status).toBe(200);
+    expect(farrelSummary.body.data.checkin).not.toBeNull();
+    expect(farrelSummary.body.data.copingActivities.length).toBeGreaterThanOrEqual(1);
+    expect(farrelSummary.body.data.reflection).not.toBeNull();
+
+    const farrelInsights = await request(app).get('/api/insights').set('Cookie', farrelCookie);
+    expect(farrelInsights.status).toBe(200);
+    expect(farrelInsights.body.data.status).toBe('ready');
+    expect(farrelInsights.body.data.items.length).toBeGreaterThanOrEqual(1);
+    expect(farrelInsights.body.data.solutions).toHaveLength(3);
   });
 });

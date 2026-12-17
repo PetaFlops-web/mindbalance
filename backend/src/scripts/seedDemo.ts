@@ -15,6 +15,9 @@ import { hashPassword } from '../lib/password.js';
 export const DEMO_USER_EMAIL = 'demo@mindbalance.local';
 export const DEMO_USER_PASSWORD = 'DemoJuri2026!';
 
+export const SHOWCASE_USER_EMAIL = 'farrel_ady_rangga@mhs.teknokrat.ac.id';
+export const SHOWCASE_USER_PASSWORD = 'FarrelDemo2026!';
+
 const DEMO_TIMEZONE = 'Asia/Jakarta';
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -26,6 +29,38 @@ interface SeedDaySpec {
   triggers: readonly string[];
   otherContext?: string;
   reflection?: { hard: string; good: string };
+}
+
+interface SeedCopingSpec {
+  offsetDays: number;
+  suggestionKey: string;
+  title: string;
+  moodBefore: number;
+  moodAfter: number;
+  note: string;
+}
+
+interface SeedSolutionSpec {
+  title: string;
+  action: string;
+  reason: string;
+  source: 'ai' | 'template';
+}
+
+interface SeedAssessmentSpec {
+  offsetDays: number;
+  kind: 'baseline' | 'followup';
+  answers: readonly [number, number, number, number, number];
+  takenAtHourUtc: number;
+}
+
+interface DemoScenarioSpec {
+  email: string;
+  password: string;
+  days: readonly SeedDaySpec[];
+  assessments: readonly SeedAssessmentSpec[];
+  coping: readonly SeedCopingSpec[];
+  solutions: readonly SeedSolutionSpec[];
 }
 
 const DEMO_14_DAYS: readonly SeedDaySpec[] = [
@@ -107,6 +142,285 @@ const DEMO_14_DAYS: readonly SeedDaySpec[] = [
   },
 ];
 
+const SHOWCASE_14_DAYS: readonly SeedDaySpec[] = [
+  // Minggu 1 (-13..-7): stres tinggi, energi & mood rendah akibat beban tugas/ujian awal
+  {
+    offsetDays: -13,
+    mood: 2,
+    energy: 1,
+    stress: 9,
+    triggers: ['tugas_tenggat', 'tidur_kesehatan'],
+    reflection: {
+      hard: 'Tugas kuliah menumpuk bersamaan dan tidur kurang dari 5 jam semalam.',
+      good: 'Mulai berani mencatat kondisi diri hari ini dan mengisi pengukuran awal.',
+    },
+  },
+  {
+    offsetDays: -12,
+    mood: 1,
+    energy: 2,
+    stress: 9,
+    triggers: ['ujian_nilai', 'tugas_tenggat'],
+  },
+  {
+    offsetDays: -11,
+    mood: 2,
+    energy: 1,
+    stress: 8,
+    triggers: ['tugas_tenggat', 'distraksi_digital'],
+    reflection: {
+      hard: 'Fokus belajar sering terpecah karena terlalu cemas mengecek pesan.',
+      good: 'Mencoba latihan napas 4-6 dan terasa sedikit membantu sebelum tidur.',
+    },
+  },
+  {
+    offsetDays: -10,
+    mood: 2,
+    energy: 2,
+    stress: 9,
+    triggers: ['ujian_nilai', 'lainnya'],
+    otherContext: 'Laporan praktikum dan persiapan kuis bertumpuk di minggu yang sama',
+  },
+  {
+    offsetDays: -9,
+    mood: 2,
+    energy: 2,
+    stress: 8,
+    triggers: ['tugas_tenggat', 'tidur_kesehatan'],
+    reflection: {
+      hard: 'Tubuh terasa lelah setelah kelas sore dan masih banyak revisi.',
+      good: 'Berhasil menyelesaikan satu sub-bab setelah memakai teknik grounding.',
+    },
+  },
+  {
+    offsetDays: -8,
+    mood: 2,
+    energy: 2,
+    stress: 8,
+    triggers: ['tugas_tenggat', 'ujian_nilai'],
+  },
+  {
+    offsetDays: -7,
+    mood: 2,
+    energy: 2,
+    stress: 8,
+    triggers: ['organisasi_kegiatan', 'tugas_tenggat'],
+  },
+  // Minggu 2 (-6..0): pemulihan bertahap — stres turun signifikan, mood & energi membaik
+  {
+    offsetDays: -6,
+    mood: 3,
+    energy: 3,
+    stress: 6,
+    triggers: ['tugas_tenggat', 'tidur_kesehatan'],
+    reflection: {
+      hard: 'Masih ada beberapa revisi laporan yang harus diselesaikan minggu ini.',
+      good: 'Mulai membagi tugas menjadi langkah 5 menit dan jam tidur lebih teratur.',
+    },
+  },
+  {
+    offsetDays: -5,
+    mood: 3,
+    energy: 3,
+    stress: 5,
+    triggers: ['tugas_tenggat', 'distraksi_digital'],
+  },
+  {
+    offsetDays: -4,
+    mood: 4,
+    energy: 4,
+    stress: 5,
+    triggers: ['organisasi_kegiatan', 'tugas_tenggat'],
+    reflection: {
+      hard: 'Jadwal rapat organisasi sempat padat di siang hari.',
+      good: 'Beban pikiran terasa jauh lebih ringan dibanding minggu pertama.',
+    },
+  },
+  {
+    offsetDays: -3,
+    mood: 4,
+    energy: 4,
+    stress: 4,
+    triggers: ['tugas_tenggat'],
+  },
+  {
+    offsetDays: -2,
+    mood: 4,
+    energy: 4,
+    stress: 4,
+    triggers: ['tidur_kesehatan', 'distraksi_digital'],
+    reflection: {
+      hard: 'Sempat agak mengantuk di kuliah pagi.',
+      good: 'Jalan ringan sore hari membuat kepala lebih segar sebelum belajar.',
+    },
+  },
+  {
+    offsetDays: -1,
+    mood: 5,
+    energy: 4,
+    stress: 3,
+    triggers: ['tugas_tenggat'],
+  },
+  {
+    offsetDays: 0,
+    mood: 5,
+    energy: 5,
+    stress: 3,
+    triggers: ['tugas_tenggat', 'lainnya'],
+    otherContext: 'Progres tugas utama berjalan lancar dan waktu istirahat terjaga',
+    reflection: {
+      hard: 'Tinggal merapikan beberapa detail akhir presentasi.',
+      good: 'Stres turun drastis dibanding minggu lalu, tidur nyenyak, dan energi penuh hari ini.',
+    },
+  },
+];
+
+const DEMO_SCENARIOS: readonly DemoScenarioSpec[] = [
+  {
+    email: DEMO_USER_EMAIL,
+    password: DEMO_USER_PASSWORD,
+    days: DEMO_14_DAYS,
+    assessments: [
+      { offsetDays: -13, kind: 'baseline', answers: [2, 2, 3, 2, 2], takenAtHourUtc: 2 },
+      { offsetDays: 0, kind: 'followup', answers: [3, 3, 4, 3, 3], takenAtHourUtc: 10 },
+    ],
+    coping: [
+      {
+        offsetDays: -6,
+        suggestionKey: 'napas-kotak',
+        title: 'Napas persegi 4 hitungan',
+        moodBefore: 3,
+        moodAfter: 4,
+        note: 'Bahu terasa sedikit lebih ringan.',
+      },
+      {
+        offsetDays: -4,
+        suggestionKey: 'urai-satu-langkah',
+        title: 'Tulis 1 langkah terkecil 5 menit',
+        moodBefore: 2,
+        moodAfter: 4,
+        note: 'Lebih mudah mulai mengerjakan bagian pembuka.',
+      },
+      {
+        offsetDays: -2,
+        suggestionKey: 'napas-kotak',
+        title: 'Napas persegi 4 hitungan',
+        moodBefore: 3,
+        moodAfter: 5,
+        note: 'Pikiran lebih tenang sebelum belajar ulang.',
+      },
+      {
+        offsetDays: -1,
+        suggestionKey: 'urai-satu-langkah',
+        title: 'Tulis 1 langkah terkecil 5 menit',
+        moodBefore: 3,
+        moodAfter: 4,
+        note: 'Terbantu memecah daftar tugas besar.',
+      },
+    ],
+    solutions: [
+      {
+        title: 'Pilih satu bagian presentasi berdurasi 15 menit',
+        action: 'Tentukan satu slide yang belum rapi dan kerjakan fokus selama 15 menit tanpa membuka tab lain.',
+        reason: 'Tugas dan tenggat terlihat mendominasi minggu ini serta konteks presentasi akhir sudah dekat.',
+        source: 'ai',
+      },
+      {
+        title: 'Jeda napas sebelum sesi belajar malam',
+        action: 'Lakukan 4 putaran napas kotak sebelum membuka materi presentasi agar pikiran tidak terburu-buru.',
+        reason: 'Latihan napas mencatat peningkatan mood paling konsisten pada riwayat coping-mu.',
+        source: 'ai',
+      },
+      {
+        title: 'Konfirmasi pembagian jadwal praktikum di grup',
+        action: 'Kirim satu pesan singkat memastikan urutan presentasi dan praktikum minggu depan sudah disepakati.',
+        reason: 'Membantu meredakan ketidakpastian jadwal praktikum yang sempat muncul minggu ini.',
+        source: 'ai',
+      },
+    ],
+  },
+  {
+    email: SHOWCASE_USER_EMAIL,
+    password: SHOWCASE_USER_PASSWORD,
+    days: SHOWCASE_14_DAYS,
+    assessments: [
+      { offsetDays: -13, kind: 'baseline', answers: [1, 1, 2, 1, 2], takenAtHourUtc: 2 },
+      { offsetDays: -6, kind: 'followup', answers: [2, 3, 2, 3, 3], takenAtHourUtc: 9 },
+      { offsetDays: 0, kind: 'followup', answers: [4, 4, 4, 3, 4], takenAtHourUtc: 10 },
+    ],
+    coping: [
+      {
+        offsetDays: -11,
+        suggestionKey: 'napas-4-6',
+        title: 'Napas pelan 4-6',
+        moodBefore: 2,
+        moodAfter: 4,
+        note: 'Detak jantung lebih tenang sebelum tidur.',
+      },
+      {
+        offsetDays: -9,
+        suggestionKey: 'grounding-5-4-3-2-1',
+        title: 'Fokus indra 5-4-3-2-1',
+        moodBefore: 2,
+        moodAfter: 4,
+        note: 'Berhasil mengalihkan pikiran yang sempat kewalahan.',
+      },
+      {
+        offsetDays: -6,
+        suggestionKey: 'urai-satu-langkah',
+        title: 'Tulis 1 langkah terkecil 5 menit',
+        moodBefore: 3,
+        moodAfter: 4,
+        note: 'Tugas berat terasa lebih mudah dimulai dari langkah kecil.',
+      },
+      {
+        offsetDays: -4,
+        suggestionKey: 'napas-4-6',
+        title: 'Napas pelan 4-6',
+        moodBefore: 4,
+        moodAfter: 5,
+        note: 'Menjaga fokus tetap stabil di tengah jadwal organisasi.',
+      },
+      {
+        offsetDays: -2,
+        suggestionKey: 'jalan-ringan',
+        title: 'Jalan pelan 3 menit di ruangan',
+        moodBefore: 4,
+        moodAfter: 5,
+        note: 'Mata dan bahu terasa lebih segar setelah meninggalkan layar.',
+      },
+      {
+        offsetDays: 0,
+        suggestionKey: 'urai-satu-langkah',
+        title: 'Tulis 1 langkah terkecil 5 menit',
+        moodBefore: 4,
+        moodAfter: 5,
+        note: 'Membantu menyelesaikan detail akhir presentasi dengan tenang.',
+      },
+    ],
+    solutions: [
+      {
+        title: 'Pertahankan blok kerja singkat 20 menit untuk finalisasi',
+        action: 'Selesaikan satu daftar cek kecil presentasi hari ini lalu tutup sesi belajar sesuai jadwal istirahat.',
+        reason: 'Ritme membagi tugas menjadi langkah kecil terlihat sejalan dengan penurunan stresmu minggu ini.',
+        source: 'ai',
+      },
+      {
+        title: 'Jaga jam tidur tetap konsisten di akhir pekan',
+        action: 'Pasang pengingat bersiap tidur 30 menit lebih awal dan jauhkan layar sebelum beristirahat.',
+        reason: 'Pemicu tidur dan distraksi digital sempat muncul berulang di catatan dua minggu terakhir.',
+        source: 'ai',
+      },
+      {
+        title: 'Lanjutkan jeda napas pelan 4-6 di sela kuliah',
+        action: 'Ambil 2 menit napas pelan setiap selesai satu sesi kuliah atau sebelum membuka tugas baru.',
+        reason: 'Latihan napas pelan konsisten meningkatkan suasana hatimu pada catatan coping.',
+        source: 'ai',
+      },
+    ],
+  },
+];
+
 function shiftDate(dateStr: string, offsetDays: number): string {
   return new Date(Date.parse(`${dateStr}T00:00:00.000Z`) + offsetDays * MS_PER_DAY)
     .toISOString()
@@ -157,28 +471,25 @@ export interface SeedDemoResult {
   solutionsCount: number;
 }
 
-/**
- * Mengisi data contoh realistis 14 hari untuk akun demo juri.
- * Idempoten dan menolak berjalan pada `NODE_ENV=production` kecuali diberi `--allow-production`.
- */
-export async function seedDemoData(options: {
-  allowProduction?: boolean;
-  now?: Date;
-} = {}): Promise<SeedDemoResult> {
-  if (env.NODE_ENV === 'production' && !options.allowProduction) {
-    throw new Error(
-      'Penanaman data demo ditolak pada NODE_ENV=production tanpa flag --allow-production.',
-    );
-  }
+export interface SeedDemoBundleResult extends SeedDemoResult {
+  accounts: SeedDemoResult[];
+}
 
-  const now = options.now ?? new Date();
+async function seedSingleScenario(
+  scenario: DemoScenarioSpec,
+  now: Date,
+): Promise<SeedDemoResult> {
   const todayLocalStr = localDate(now, DEMO_TIMEZONE);
   const startDateStr = shiftDate(todayLocalStr, -13);
-  const passwordHash = await hashPassword(DEMO_USER_PASSWORD);
+  const passwordHash = await hashPassword(scenario.password);
+  const who5Catalog = loadWho5Catalog();
+  const triggerLabels = Object.fromEntries(
+    loadTriggersCatalog().map((t) => [t.code, t.label]),
+  );
 
   return prisma.$transaction(async (tx) => {
     const existing = await tx.user.findUnique({
-      where: { email: DEMO_USER_EMAIL },
+      where: { email: scenario.email },
       select: { id: true },
     });
 
@@ -188,7 +499,7 @@ export async function seedDemoData(options: {
 
     const user = await tx.user.create({
       data: {
-        email: DEMO_USER_EMAIL,
+        email: scenario.email,
         password: passwordHash,
         isSample: true,
         adultConfirmedAt: toDbDate(startDateStr),
@@ -205,39 +516,34 @@ export async function seedDemoData(options: {
       },
     });
 
-    const who5Catalog = loadWho5Catalog();
-    const baselineAnswers = [2, 2, 3, 2, 2] as const;
-    const baselineScored = scoreWho5(baselineAnswers);
-    const baseline = await tx.assessment.create({
-      data: {
-        userId: user.id,
-        instrument: who5Catalog.instrument,
-        instrumentVersion: who5Catalog.instrumentVersion,
-        kind: 'baseline',
-        answers: [...baselineAnswers],
-        rawScore: baselineScored.rawScore,
-        scorePct: baselineScored.scorePct,
-        takenAt: new Date(`${startDateStr}T02:00:00.000Z`),
-        localDate: toDbDate(startDateStr),
-      },
-      select: { id: true },
-    });
+    let baselineAssessmentId: string | null = null;
+    for (const assessmentSpec of scenario.assessments) {
+      const dateStr = shiftDate(todayLocalStr, assessmentSpec.offsetDays);
+      const scored = scoreWho5(assessmentSpec.answers);
+      const takenAt =
+        assessmentSpec.offsetDays === 0
+          ? now
+          : new Date(`${dateStr}T${String(assessmentSpec.takenAtHourUtc).padStart(2, '0')}:00:00.000Z`);
 
-    const followupAnswers = [3, 3, 4, 3, 3] as const;
-    const followupScored = scoreWho5(followupAnswers);
-    await tx.assessment.create({
-      data: {
-        userId: user.id,
-        instrument: who5Catalog.instrument,
-        instrumentVersion: who5Catalog.instrumentVersion,
-        kind: 'followup',
-        answers: [...followupAnswers],
-        rawScore: followupScored.rawScore,
-        scorePct: followupScored.scorePct,
-        takenAt: now,
-        localDate: toDbDate(todayLocalStr),
-      },
-    });
+      const created = await tx.assessment.create({
+        data: {
+          userId: user.id,
+          instrument: who5Catalog.instrument,
+          instrumentVersion: who5Catalog.instrumentVersion,
+          kind: assessmentSpec.kind,
+          answers: [...assessmentSpec.answers],
+          rawScore: scored.rawScore,
+          scorePct: scored.scorePct,
+          takenAt,
+          localDate: toDbDate(dateStr),
+        },
+        select: { id: true },
+      });
+
+      if (assessmentSpec.kind === 'baseline' && !baselineAssessmentId) {
+        baselineAssessmentId = created.id;
+      }
+    }
 
     await tx.userSetting.create({
       data: {
@@ -246,7 +552,7 @@ export async function seedDemoData(options: {
         consentVersion: env.POLICY_VERSION,
         consentAt: toDbDate(startDateStr),
         aiReflectionConsent: true,
-        baselineAssessmentId: baseline.id,
+        baselineAssessmentId,
         onboardingDoneAt: toDbDate(startDateStr),
       },
     });
@@ -255,7 +561,7 @@ export async function seedDemoData(options: {
     let todayUpdatedAt = now;
     let reflectionsCount = 0;
 
-    for (const day of DEMO_14_DAYS) {
+    for (const day of scenario.days) {
       const dateStr = shiftDate(todayLocalStr, day.offsetDays);
       const dbDate = toDbDate(dateStr);
       const createdAt =
@@ -302,43 +608,12 @@ export async function seedDemoData(options: {
       }
     }
 
-    const copingSeeds = [
-      {
-        offsetDays: -6,
-        suggestionKey: 'napas-kotak',
-        title: 'Napas persegi 4 hitungan',
-        moodBefore: 3,
-        moodAfter: 4,
-        note: 'Bahu terasa sedikit lebih ringan.',
-      },
-      {
-        offsetDays: -4,
-        suggestionKey: 'urai-satu-langkah',
-        title: 'Tulis 1 langkah terkecil 5 menit',
-        moodBefore: 2,
-        moodAfter: 4,
-        note: 'Lebih mudah mulai mengerjakan bagian pembuka.',
-      },
-      {
-        offsetDays: -2,
-        suggestionKey: 'napas-kotak',
-        title: 'Napas persegi 4 hitungan',
-        moodBefore: 3,
-        moodAfter: 5,
-        note: 'Pikiran lebih tenang sebelum belajar ulang.',
-      },
-      {
-        offsetDays: -1,
-        suggestionKey: 'urai-satu-langkah',
-        title: 'Tulis 1 langkah terkecil 5 menit',
-        moodBefore: 3,
-        moodAfter: 4,
-        note: 'Terbantu memecah daftar tugas besar.',
-      },
-    ];
-
-    for (const item of copingSeeds) {
+    for (const item of scenario.coping) {
       const dateStr = shiftDate(todayLocalStr, item.offsetDays);
+      const createdAt =
+        item.offsetDays === 0
+          ? new Date(now.getTime() - 60 * 60 * 1000)
+          : new Date(`${dateStr}T13:00:00.000Z`);
       await tx.copingRating.create({
         data: {
           userId: user.id,
@@ -348,15 +623,12 @@ export async function seedDemoData(options: {
           moodAfter: item.moodAfter,
           noteEnc: encryptField(item.note),
           localDate: toDbDate(dateStr),
-          createdAt: new Date(`${dateStr}T13:00:00.000Z`),
+          createdAt,
         },
       });
     }
 
-    const triggerLabels = Object.fromEntries(
-      loadTriggersCatalog().map((t) => [t.code, t.label]),
-    );
-    const insightRows = DEMO_14_DAYS.map((day) => ({
+    const insightRows = scenario.days.map((day) => ({
       localDate: shiftDate(todayLocalStr, day.offsetDays),
       mood: day.mood,
       energy: day.energy,
@@ -368,7 +640,7 @@ export async function seedDemoData(options: {
     const candidates = computeInsightCandidates({
       rows: insightRows,
       triggerLabels,
-      copingRatings: copingSeeds.map((c) => ({
+      copingRatings: scenario.coping.map((c) => ({
         suggestionKey: c.suggestionKey,
         suggestionTitle: c.title,
         moodBefore: c.moodBefore,
@@ -378,33 +650,12 @@ export async function seedDemoData(options: {
       maxItems: INSIGHT_MAX_ITEMS,
     });
 
-    const solutions = [
-      {
-        title: 'Pilih satu bagian presentasi berdurasi 15 menit',
-        action: 'Tentukan satu slide yang belum rapi dan kerjakan fokus selama 15 menit tanpa membuka tab lain.',
-        reason: 'Tugas dan tenggat terlihat mendominasi minggu ini serta konteks presentasi akhir sudah dekat.',
-        source: 'ai' as const,
-      },
-      {
-        title: 'Jeda napas sebelum sesi belajar malam',
-        action: 'Lakukan 4 putaran napas kotak sebelum membuka materi presentasi agar pikiran tidak terburu-buru.',
-        reason: 'Latihan napas mencatat peningkatan mood paling konsisten pada riwayat coping-mu.',
-        source: 'ai' as const,
-      },
-      {
-        title: 'Konfirmasi pembagian jadwal praktikum di grup',
-        action: 'Kirim satu pesan singkat memastikan urutan presentasi dan praktikum minggu depan sudah disepakati.',
-        reason: 'Membantu meredakan ketidakpastian jadwal praktikum yang sempat muncul minggu ini.',
-        source: 'ai' as const,
-      },
-    ];
-
     await tx.insightBatch.create({
       data: {
         userId: user.id,
         localDate: toDbDate(todayLocalStr),
         status: 'ready',
-        solutions: solutions as unknown as Prisma.InputJsonValue,
+        solutions: scenario.solutions as unknown as Prisma.InputJsonValue,
         checkinUpdatedAt: todayUpdatedAt,
         createdAt: todayUpdatedAt,
         insights: {
@@ -420,28 +671,57 @@ export async function seedDemoData(options: {
     });
 
     return {
-      email: DEMO_USER_EMAIL,
+      email: scenario.email,
       userId: user.id,
-      checkinsCount: DEMO_14_DAYS.length,
-      copingRatingsCount: copingSeeds.length,
+      checkinsCount: scenario.days.length,
+      copingRatingsCount: scenario.coping.length,
       reflectionsCount,
-      assessmentsCount: 2,
+      assessmentsCount: scenario.assessments.length,
       insightsCount: candidates.length,
-      solutionsCount: solutions.length,
+      solutionsCount: scenario.solutions.length,
     };
   });
+}
+
+/**
+ * Mengisi data contoh realistis 14 hari untuk akun demo (`demo@mindbalance.local` & `farrel_ady_rangga@mhs.teknokrat.ac.id`).
+ * Idempoten dan menolak berjalan pada `NODE_ENV=production` kecuali diberi `--allow-production`.
+ */
+export async function seedDemoData(options: {
+  allowProduction?: boolean;
+  now?: Date;
+} = {}): Promise<SeedDemoBundleResult> {
+  if (env.NODE_ENV === 'production' && !options.allowProduction) {
+    throw new Error(
+      'Penanaman data demo ditolak pada NODE_ENV=production tanpa flag --allow-production.',
+    );
+  }
+
+  const now = options.now ?? new Date();
+  const accounts: SeedDemoResult[] = [];
+  for (const scenario of DEMO_SCENARIOS) {
+    accounts.push(await seedSingleScenario(scenario, now));
+  }
+
+  const primary = accounts[0]!;
+  return {
+    ...primary,
+    accounts,
+  };
 }
 
 async function runCli(): Promise<void> {
   const allowProduction = process.argv.includes('--allow-production');
   try {
     const summary = await seedDemoData({ allowProduction });
-    console.log(
-      `[OK] Seed demo berhasil untuk ${summary.email}: ` +
-        `${summary.checkinsCount} check-in, ${summary.copingRatingsCount} rating coping, ` +
-        `${summary.reflectionsCount} refleksi, ${summary.assessmentsCount} WHO-5, ` +
-        `${summary.insightsCount} insight & ${summary.solutionsCount} solusi.`,
-    );
+    for (const acc of summary.accounts) {
+      console.log(
+        `[OK] Seed demo berhasil untuk ${acc.email}: ` +
+          `${acc.checkinsCount} check-in, ${acc.copingRatingsCount} rating coping, ` +
+          `${acc.reflectionsCount} refleksi, ${acc.assessmentsCount} WHO-5, ` +
+          `${acc.insightsCount} insight & ${acc.solutionsCount} solusi.`,
+      );
+    }
   } finally {
     await prisma.$disconnect();
   }
