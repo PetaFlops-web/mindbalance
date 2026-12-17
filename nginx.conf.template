@@ -1,4 +1,4 @@
-# --- Rate Limit & Connection Limit Zones (evaluated in http context) ---
+# Rate Limit & Connection Limit Zones (evaluated in http context)
 # Extract real client IP when running behind a reverse proxy or Docker gateway
 set_real_ip_from 127.0.0.1;
 set_real_ip_from 10.0.0.0/8;
@@ -18,7 +18,8 @@ limit_conn_zone $binary_remote_addr zone=mb_conn_per_ip:10m;
 
 server {
     listen 8080;
-    server_name _;
+    listen [::]:80;
+    server_name;
 
     root /usr/share/nginx/html;
     index index.html;
