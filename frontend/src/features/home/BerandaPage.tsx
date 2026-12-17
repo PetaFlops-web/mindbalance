@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { WarmWelcome } from '../../common/components/WarmWelcome';
 import { getTimeGreetingPartId, todayLocalDate } from '../../common/lib/date';
-import { Button, Card } from '../../common/ui';
+import { Button, Card, SegmentedBar } from '../../common/ui';
 import { ReassessmentBanner } from '../assessment/components/ReassessmentBanner';
 import { useMeQuery } from '../auth/api';
 import { useLatestCheckinQuery } from '../checkin/api';
@@ -18,10 +18,18 @@ function CopingItemIcon({ index }: { index: number }): ReactNode {
       </svg>
     );
   }
+  if (index === 1) {
+    return (
+      <svg className="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <path d="M10 3.5c-2.5 2.7-4 5.2-4 7.7a4 4 0 0 0 8 0c0-2.5-1.5-5-4-7.7Z" strokeLinejoin="round" />
+        <path d="M6.2 14.5c-2-1.2-3.2-3-3.2-5 1.7.3 3 1.2 4 2.5m6.8 2.5c2-1.2 3.2-3 3.2-5-1.7.3-3 1.2-4 2.5" strokeLinecap="round" />
+      </svg>
+    );
+  }
   return (
     <svg className="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-      <path d="M10 3.5c-2.5 2.7-4 5.2-4 7.7a4 4 0 0 0 8 0c0-2.5-1.5-5-4-7.7Z" strokeLinejoin="round" />
-      <path d="M6.2 14.5c-2-1.2-3.2-3-3.2-5 1.7.3 3 1.2 4 2.5m6.8 2.5c2-1.2 3.2-3 3.2-5-1.7.3-3 1.2-4 2.5" strokeLinecap="round" />
+      <path d="M10 3.2v2.1M10 14.7v2.1M3.2 10h2.1M14.7 10h2.1M5.2 5.2l1.5 1.5M13.3 13.3l1.5 1.5M14.8 5.2l-1.5 1.5M6.7 13.3l-1.5 1.5" strokeLinecap="round" />
+      <circle cx="10" cy="10" r="2.6" />
     </svg>
   );
 }
@@ -29,7 +37,79 @@ function CopingItemIcon({ index }: { index: number }): ReactNode {
 const FALLBACK_COPING_ITEMS = [
   { key: 'breathing_46', title: 'Napas pelan 4-6 (2 menit)', target: '/bantuan' },
   { key: 'grounding_54321', title: 'Grounding 5-4-3-2-1', target: '/bantuan' },
+  { key: 'urai_langkah', title: 'Tulis 1 langkah kecil 5 menit', target: '/bantuan' },
 ];
+
+const MOOD_LABELS: Record<number, string> = {
+  1: 'Sangat buruk',
+  2: 'Buruk',
+  3: 'Netral',
+  4: 'Baik',
+  5: 'Sangat baik',
+};
+
+function describeEnergy(energy: number): string {
+  if (energy <= 2) return 'Rendah';
+  if (energy === 3) return 'Sedang';
+  return 'Terjaga';
+}
+
+function describeStress(stress: number): string {
+  if (stress <= 3) return 'Ringan';
+  if (stress <= 7) return 'Sedang';
+  return 'Tinggi';
+}
+
+interface SegmentedMetricCardProps {
+  title: string;
+  scaleLabel: string;
+  max: 5 | 10;
+  value: number | null;
+  valueDescriptor?: string;
+  fillColor: string;
+  highlightWarm?: boolean;
+}
+
+function SegmentedMetricCard({
+  title,
+  scaleLabel,
+  max,
+  value,
+  valueDescriptor,
+  fillColor,
+  highlightWarm = false,
+}: SegmentedMetricCardProps) {
+  return (
+    <div
+      className={[
+        'rounded-2xl p-4 sm:p-5',
+        highlightWarm ? 'bg-[var(--warm-bg)]' : 'bg-[var(--surface-soft)]',
+      ].join(' ')}
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-sm font-bold text-[var(--text-1)]">{title}</p>
+        <span className="text-xs font-medium text-[var(--text-2)]">{scaleLabel}</span>
+      </div>
+
+      <SegmentedBar max={max} value={value} fillColor={fillColor} className="mt-3" />
+
+      {value !== null ? (
+        <div className="mt-2.5 flex items-baseline justify-between gap-2 text-xs sm:text-[13px]">
+          <span className="font-bold tabular-nums text-[var(--text-1)]">
+            {value}/{max}
+          </span>
+          {valueDescriptor ? (
+            <span className="font-medium text-[var(--text-2)]">{valueDescriptor}</span>
+          ) : null}
+        </div>
+      ) : (
+        <p className="mt-2.5 text-xs font-medium text-[var(--text-2)] sm:text-[13px]">
+          Belum diisi
+        </p>
+      )}
+    </div>
+  );
+}
 
 export function BerandaPage() {
   const { data: me } = useMeQuery();
@@ -74,7 +154,7 @@ export function BerandaPage() {
 
   const copingItems =
     coping?.suggestions && coping.suggestions.length > 0
-      ? coping.suggestions.slice(0, 2).map((item) => ({
+      ? coping.suggestions.slice(0, 3).map((item) => ({
           key: item.key,
           title: item.title,
           target: `/coping?key=${encodeURIComponent(item.key)}`,
@@ -155,65 +235,55 @@ export function BerandaPage() {
         </div>
       ) : null}
 
-      {/* Kartu Ringkasan Hari */}
+      {/* Kartu Ringkasan Hari Ini */}
       <Card tone="white" className="p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-[var(--text-1)] sm:text-xl">Ringkasan Hari</h2>
-          <span className="rounded-full bg-[var(--surface-soft)] px-3 py-1 text-xs font-medium text-[var(--text-2)]">
-            Hari ini
-          </span>
+        <h2 className="text-lg font-bold text-[var(--text-1)] sm:text-xl">Ringkasan Hari Ini</h2>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
+          <SegmentedMetricCard
+            title="Suasana hati"
+            scaleLabel="skala 5"
+            max={5}
+            value={latestCheckin ? latestCheckin.mood : null}
+            valueDescriptor={latestCheckin ? MOOD_LABELS[latestCheckin.mood] : undefined}
+            fillColor="#4fd1c5"
+          />
+
+          <SegmentedMetricCard
+            title="Energi"
+            scaleLabel="skala 5"
+            max={5}
+            value={latestCheckin ? latestCheckin.energy : null}
+            valueDescriptor={latestCheckin ? describeEnergy(latestCheckin.energy) : undefined}
+            fillColor="#4fd1c5"
+          />
+
+          <SegmentedMetricCard
+            title="Stres"
+            scaleLabel="skala 10"
+            max={10}
+            value={latestCheckin ? latestCheckin.stress : null}
+            valueDescriptor={latestCheckin ? describeStress(latestCheckin.stress) : undefined}
+            fillColor={isStressHigh ? '#eab364' : '#4fd1c5'}
+            highlightWarm={isStressHigh}
+          />
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
-          <div className="rounded-2xl bg-[var(--surface-soft)] p-3 text-center sm:p-4 sm:text-left">
-            <p className="text-xs font-medium text-[var(--text-2)] sm:text-sm">Suasana hati</p>
-            <p className="mt-1.5 flex flex-col items-center sm:flex-row sm:items-baseline sm:gap-1.5">
-              <span className="text-2xl font-bold tabular-nums text-[var(--text-1)] sm:text-[26px]">
-                {latestCheckin ? latestCheckin.mood : '—'}
-              </span>
-              <span className="text-xs text-[var(--text-2)] sm:text-sm">dari 5</span>
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-[var(--surface-soft)] p-3 text-center sm:p-4 sm:text-left">
-            <p className="text-xs font-medium text-[var(--text-2)] sm:text-sm">Energi</p>
-            <p className="mt-1.5 flex flex-col items-center sm:flex-row sm:items-baseline sm:gap-1.5">
-              <span className="text-2xl font-bold tabular-nums text-[var(--text-1)] sm:text-[26px]">
-                {latestCheckin ? latestCheckin.energy : '—'}
-              </span>
-              <span className="text-xs text-[var(--text-2)] sm:text-sm">dari 5</span>
-            </p>
-          </div>
-
-          <div
-            className={[
-              'rounded-2xl p-3 text-center sm:p-4 sm:text-left',
-              isStressHigh ? 'bg-[var(--warm-bg)]' : 'bg-[var(--surface-soft)]',
-            ].join(' ')}
-          >
-            <p className="text-xs font-medium text-[var(--text-2)] sm:text-sm">Stres</p>
-            <p className="mt-1.5 flex flex-col items-center sm:flex-row sm:items-baseline sm:gap-1.5">
-              <span className="text-2xl font-bold tabular-nums text-[var(--text-1)] sm:text-[26px]">
-                {latestCheckin ? latestCheckin.stress : '—'}
-              </span>
-              <span className="text-xs text-[var(--text-2)] sm:text-sm">dari 10</span>
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-4 flex items-center gap-2 rounded-xl bg-[var(--surface-soft)] px-3.5 py-2.5 text-xs text-[var(--text-2)] sm:bg-transparent sm:px-0 sm:py-0 sm:text-sm">
-          <svg
-            className="h-4 w-4 shrink-0 text-[var(--accent-deep)]"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            aria-hidden="true"
-          >
-            <path d="M3.5 14 8 9.5l3 3 5.5-5.5M13 7h3.5v3.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+        <p className="mt-4 flex items-center gap-2 text-xs text-[var(--text-2)] sm:text-sm">
+          {latestCheckin ? (
+            <svg
+              className="h-4 w-4 shrink-0 text-[var(--accent-deep)]"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              <path d="M3.5 14 8 9.5l3 3 5.5-5.5M13 7h3.5v3.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          ) : null}
           <span>{stressComparisonText}</span>
-        </div>
+        </p>
       </Card>
 
       {/* Kartu Saran coping untukmu */}
@@ -225,11 +295,11 @@ export function BerandaPage() {
           </span>
         </div>
 
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
           {copingItems.map((item, idx) => (
             <div
               key={item.key}
-              className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--surface-soft)] px-4 py-3.5"
+              className="flex flex-col justify-between gap-4 rounded-2xl bg-[var(--surface-soft)] p-4 sm:p-5"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[var(--accent-deep)] shadow-2xs">
@@ -241,7 +311,7 @@ export function BerandaPage() {
               </div>
               <Link
                 to={item.target}
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--accent-deep)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-deep-hover)] sm:text-sm"
+                className="inline-flex min-h-[44px] w-fit shrink-0 items-center justify-center rounded-full bg-[var(--accent-deep)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-deep-hover)] sm:text-sm"
               >
                 Coba saran ini
               </Link>

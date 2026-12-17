@@ -1,12 +1,19 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { formatDateId, todayLocalDate } from '../../../common/lib/date';
-import { AlertBanner, Button, Card } from '../../../common/ui';
+import { AlertBanner, Button, Card, LoadingState } from '../../../common/ui';
 import { useDaySummaryQuery } from '../api';
 
 export function DaySummaryPage() {
   const today = todayLocalDate();
-  const [selectedDate, setSelectedDate] = useState(today);
+  const [searchParams] = useSearchParams();
+  const requestedDate = searchParams.get('date');
+  const initialDate =
+    requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && requestedDate <= today
+      ? requestedDate
+      : today;
+
+  const [selectedDate, setSelectedDate] = useState(initialDate);
   const { data, isLoading, isError, refetch } = useDaySummaryQuery(selectedDate);
 
   return (
@@ -33,9 +40,7 @@ export function DaySummaryPage() {
       </Card>
 
       {isLoading ? (
-        <Card className="text-center">
-          <p className="text-base text-[var(--text-2)]">Memuat ringkasan hari...</p>
-        </Card>
+        <LoadingState message="Memuat ringkasan hari..." />
       ) : isError || !data ? (
         <Card className="flex flex-col items-center gap-4 text-center">
           <p className="text-base text-[var(--text-1)]">Belum berhasil memuat ringkasan hari.</p>

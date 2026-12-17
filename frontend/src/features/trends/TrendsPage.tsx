@@ -9,9 +9,13 @@ import {
 import { Card } from '../../common/ui';
 import { useAssessmentsHistoryQuery } from '../assessment/api';
 import { useMetaQuery } from '../auth/api';
+import { useCheckinsRangeQuery } from '../checkin/api';
+import { useCopingStatsQuery } from '../coping/api';
+import { CopingStatsCard } from '../coping/components/CopingStatsCard';
 import { useDailyInsightsQuery } from '../insights/api';
 import { InsightsSection } from '../insights/InsightsSection';
 import { useTrendsQuery } from './api';
+import { CheckinHistoryCard } from './components/CheckinHistoryCard';
 import { TrendLineChartCard, type ChartTrendPoint } from './components/TrendLineChartCard';
 import { WeeklyComparisonCard } from './components/WeeklyComparisonCard';
 
@@ -21,6 +25,10 @@ export function TrendsPage() {
   const { data, isLoading, isError, refetch } = useTrendsQuery(range);
   const { data: assessments } = useAssessmentsHistoryQuery();
   const { data: insights } = useDailyInsightsQuery();
+  const fromDate = data?.startDate ?? '';
+  const toDate = data?.endDate ?? '';
+  const checkinsRange = useCheckinsRangeQuery(fromDate, toDate, Boolean(fromDate && toDate));
+  const copingStats = useCopingStatsQuery(30);
 
   const chartData: ChartTrendPoint[] =
     data?.series.map((point) => ({
@@ -101,6 +109,21 @@ export function TrendsPage() {
         gapDays={gapDays}
         gapSummaryNames={gapSummaryNames}
         onRetry={() => void refetch()}
+      />
+
+      <CheckinHistoryCard
+        items={checkinsRange.data?.items ?? []}
+        triggersMeta={meta?.triggers}
+        isLoading={isLoading || checkinsRange.isLoading}
+        isError={checkinsRange.isError}
+        onRetry={() => void checkinsRange.refetch()}
+      />
+
+      <CopingStatsCard
+        stats={copingStats.data}
+        isLoading={copingStats.isLoading}
+        isError={copingStats.isError}
+        onRetry={() => void copingStats.refetch()}
       />
 
       <InsightsSection />

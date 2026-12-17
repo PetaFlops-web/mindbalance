@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Card } from '../../../common/ui';
+import { Card, LoadingState } from '../../../common/ui';
 import { useLatestCheckinQuery } from '../api';
 import { TriggerStepPanel } from '../components/CheckinFlowModal';
 
@@ -21,9 +21,9 @@ export function TriggerPickerPage() {
 
   if (!checkinId) {
     return (
-      <Card tone="white" className="mx-auto max-w-xl text-center">
-        <p className="text-base text-[var(--text-2)]">Memuat data check-in...</p>
-      </Card>
+      <div className="mx-auto w-full max-w-xl">
+        <LoadingState message="Memuat data check-in..." />
+      </div>
     );
   }
 

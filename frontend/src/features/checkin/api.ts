@@ -47,7 +47,7 @@ export function useCreateCheckinMutation() {
     },
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.latestCheckin }),
+        queryClient.invalidateQueries({ queryKey: ['checkins'] }),
         queryClient.invalidateQueries({ queryKey: queryKeys.me }),
         queryClient.invalidateQueries({ queryKey: ['coping'] }),
         queryClient.invalidateQueries({ queryKey: ['trends'] }),
@@ -76,7 +76,7 @@ export function useSetCheckinTriggersMutation() {
     },
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.latestCheckin }),
+        queryClient.invalidateQueries({ queryKey: ['checkins'] }),
         queryClient.invalidateQueries({ queryKey: ['coping'] }),
         queryClient.invalidateQueries({ queryKey: ['trends'] }),
       ]);

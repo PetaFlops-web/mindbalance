@@ -7,8 +7,13 @@ import { DEFAULT_TIMEZONE, todayLocalDate } from '../../../common/lib/date';
 import { safetyStore } from '../../../common/lib/safetyStore';
 import { AlertBanner, Button, Card } from '../../../common/ui';
 import { useMeQuery } from '../../auth/api';
-import { useCopingSuggestionsQuery, useCreateCopingRatingMutation } from '../api';
+import {
+  useCopingStatsQuery,
+  useCopingSuggestionsQuery,
+  useCreateCopingRatingMutation,
+} from '../api';
 import { CopingQueueSidebar } from '../components/CopingQueueSidebar';
+import { CopingStatsCard } from '../components/CopingStatsCard';
 import {
   CopingCheckinNeededPanel,
   CopingFeedbackPanel,
@@ -45,6 +50,7 @@ export function CopingPage() {
 
   const [recentKeys, setRecentKeys] = useState<string[]>([]);
   const { data, isLoading, isError, refetch } = useCopingSuggestionsQuery(recentKeys);
+  const copingStats = useCopingStatsQuery(30);
   const createRating = useCreateCopingRatingMutation();
 
   const [manualIndex, setManualIndex] = useState<number | null>(null);
@@ -419,12 +425,21 @@ export function CopingPage() {
             ) : null}
           </Card>
 
-          <CopingQueueSidebar
-            suggestions={suggestions}
-            activeIndex={activeIndex}
-            completedKeys={completedKeys}
-            onOpenCard={handleOpenCard}
-          />
+          <div className="flex flex-col gap-4">
+            <CopingQueueSidebar
+              suggestions={suggestions}
+              activeIndex={activeIndex}
+              completedKeys={completedKeys}
+              onOpenCard={handleOpenCard}
+            />
+            <CopingStatsCard
+              compact
+              stats={copingStats.data}
+              isLoading={copingStats.isLoading}
+              isError={copingStats.isError}
+              onRetry={() => void copingStats.refetch()}
+            />
+          </div>
         </div>
       ) : null}
 
