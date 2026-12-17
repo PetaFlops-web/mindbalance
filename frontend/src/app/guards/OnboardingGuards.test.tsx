@@ -138,4 +138,10 @@ describe('OnboardingGuards', () => {
     renderGuardRoutes('/beranda');
     await waitFor(() => expect(screen.getByText('Halaman Beranda')).toBeInTheDocument());
   });
+
+  it('menampilkan LoadingState "Menyiapkan ruangmu..." saat status akun sedang dimuat', () => {
+    fetchMock.mockImplementation(() => new Promise(() => undefined));
+    renderGuardRoutes('/beranda');
+    expect(screen.getByRole('status')).toHaveTextContent(/menyiapkan ruangmu/i);
+  });
 });

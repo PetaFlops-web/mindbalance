@@ -127,6 +127,12 @@ describe('Komponen UI v2 (Beranda & Bantuan)', () => {
                   durationSec: 180,
                   steps: ['Sebut 5 hal yang dilihat'],
                 },
+                {
+                  key: 'urai-satu-langkah',
+                  title: 'Tulis 1 langkah terkecil 5 menit',
+                  durationSec: 150,
+                  steps: ['Ambil kertas, tulis 1 langkah terkecil'],
+                },
               ],
             },
           }),
@@ -138,10 +144,13 @@ describe('Komponen UI v2 (Beranda & Bantuan)', () => {
 
     renderWithProviders(<BerandaPage />, { initialEntries: ['/beranda'] });
 
-    expect(await screen.findByText('Ringkasan Hari')).toBeInTheDocument();
+    expect(await screen.findByText('Ringkasan Hari Ini')).toBeInTheDocument();
     expect(
       await screen.findByRole('button', { name: /sudah check-in hari ini/i }),
     ).toBeDisabled();
+    expect(screen.getByText('3/5')).toBeInTheDocument();
+    expect(screen.getByText('2/5')).toBeInTheDocument();
+    expect(screen.getByText('9/10')).toBeInTheDocument();
     expect(screen.queryByText(/perbarui check-in/i)).not.toBeInTheDocument();
     expect(await screen.findByText(/stres 1,5 di atas rata-rata 7 hari/i)).toBeInTheDocument();
     expect(
@@ -149,6 +158,7 @@ describe('Komponen UI v2 (Beranda & Bantuan)', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Napas pelan 4-6 (2 menit)')).toBeInTheDocument();
     expect(screen.getByText('Grounding 5-4-3-2-1')).toBeInTheDocument();
+    expect(screen.getByText('Tulis 1 langkah terkecil 5 menit')).toBeInTheDocument();
   });
 
   it('Bantuan_v2 membuka modal saran Psikolog, Konselor kampus, Puskesmas, dan Orang tepercaya', async () => {
@@ -178,9 +188,72 @@ describe('Komponen UI v2 (Beranda & Bantuan)', () => {
   it('Perkembangan mengarahkan tombol "Coba saran ini" pada Langkah kecil ke /coping', async () => {
     fetchMock.mockImplementation(async (url: string) => {
       if (url.endsWith('/meta')) {
-        return new Response(JSON.stringify({ status: 'success', data: { triggers: [] } }), {
-          status: 200,
-        });
+        return new Response(
+          JSON.stringify({
+            status: 'success',
+            data: { triggers: [{ code: 'tugas_tenggat', label: 'Tugas dan tenggat' }] },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('/checkins?from=')) {
+        return new Response(
+          JSON.stringify({
+            status: 'success',
+            data: {
+              items: [
+                {
+                  id: 'chk-1',
+                  clientId: '11111111-1111-4111-8111-111111111111',
+                  mood: 4,
+                  energy: 3,
+                  stress: 6,
+                  localDate: '2026-12-09',
+                  seq: 1,
+                  createdAt: '2026-12-09T08:00:00Z',
+                  updatedAt: '2026-12-09T08:05:00Z',
+                  context: { energyLow: false, stressHigh: false },
+                  triggers: ['tugas_tenggat'],
+                  otherContext: 'Revisi BAB 3',
+                },
+              ],
+              dailyAverages: [],
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('/coping/stats')) {
+        return new Response(
+          JSON.stringify({
+            status: 'success',
+            data: {
+              days: 30,
+              from: '2026-11-10',
+              to: '2026-12-09',
+              totalRatings: 4,
+              avgDelta: 1.5,
+              helpfulCount: 3,
+              unhelpfulStreak: 0,
+              considerProfessionalHelp: false,
+              bySuggestion: [
+                {
+                  suggestionKey: 'breathing_46',
+                  title: 'Napas pelan 4-6',
+                  type: 'breathing',
+                  count: 3,
+                  avgMoodBefore: 2.5,
+                  avgMoodAfter: 4.0,
+                  avgDelta: 1.5,
+                  helpfulCount: 3,
+                  helpfulRate: 1,
+                },
+              ],
+              daily: [],
+            },
+          }),
+          { status: 200 },
+        );
       }
       if (url.includes('/trends?range=')) {
         return new Response(
@@ -262,6 +335,11 @@ describe('Komponen UI v2 (Beranda & Bantuan)', () => {
 
     expect(await screen.findByText('Bagi Prioritas Tugas')).toBeInTheDocument();
     expect(screen.getByText('Ambil Jeda Napas')).toBeInTheDocument();
+    expect(await screen.findByText(/Mood 4\/5 · Energi 3\/5 · Stres 6\/10/i)).toBeInTheDocument();
+    expect(screen.getByText('Tugas dan tenggat')).toBeInTheDocument();
+    expect(screen.getByText(/Revisi BAB 3/i)).toBeInTheDocument();
+    expect(await screen.findByText('Napas pelan 4-6')).toBeInTheDocument();
+    expect(screen.getByText('+1,5')).toBeInTheDocument();
 
     const tryLinks = screen.getAllByRole('link', { name: /coba saran ini/i });
     expect(tryLinks).toHaveLength(2);

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { ConsentPage } from '../consent/ConsentPage';
+import { LandingPage } from './LandingPage';
 import { RegisterPage } from './RegisterPage';
 
 describe('RegisterPage & ConsentPage (validasi & error kontrak)', () => {
@@ -86,5 +87,49 @@ describe('RegisterPage & ConsentPage (validasi & error kontrak)', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /muat ulang/i })).toBeInTheDocument();
     });
+  });
+
+  it('LandingPage menampilkan mood interaktif, 5-4-3-2-1, dan tautan masuk/daftar', async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ status: 'error', error: { code: 'UNAUTHENTICATED', message: '' } }), {
+        status: 401,
+      }),
+    );
+
+    renderWithProviders(<LandingPage />, { initialEntries: ['/'] });
+
+    expect(screen.getByRole('heading', { level: 1, name: /gimana kabarmu/i })).toBeInTheDocument();
+    expect(
+      screen.getByText(/enak didengar\. catat apa yang bikin harimu terasa ringan\./i),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /cemas/i }));
+    expect(
+      screen.getByText(/nggak apa-apa kalau pikiran lagi ramai/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /mulai buat akun/i })).toHaveAttribute('href', '/daftar');
+    expect(screen.getByRole('link', { name: /sudah punya akun/i })).toHaveAttribute('href', '/masuk');
+  });
+
+  it('Input kata sandi mendukung toggle lihat/sembunyikan password', async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ status: 'error', error: { code: 'UNAUTHENTICATED', message: '' } }), {
+        status: 401,
+      }),
+    );
+
+    renderWithProviders(<RegisterPage />, { initialEntries: ['/daftar'] });
+
+    const passwordInput = screen.getByLabelText(/kata sandi/i);
+    expect(passwordInput).toHaveAttribute('type', 'password');
+
+    const toggleBtn = screen.getByRole('button', { name: /tampilkan password/i });
+    await user.click(toggleBtn);
+    expect(passwordInput).toHaveAttribute('type', 'text');
+
+    await user.click(screen.getByRole('button', { name: /sembunyikan password/i }));
+    expect(passwordInput).toHaveAttribute('type', 'password');
   });
 });

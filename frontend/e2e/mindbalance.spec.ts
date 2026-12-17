@@ -2,6 +2,28 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test.describe('MindBalance E2E v2 (Alur A, B, C, F & Aksesibilitas)', () => {
+  test('halaman awal publik (/) interaktif dan lolos audit axe-core', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: /gimana kabarmu/i })).toBeVisible();
+    await page.getByRole('button', { name: /capek/i }).click();
+    await expect(page.getByText(/wajar kalau energi lagi turun/i)).toBeVisible();
+
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test('halaman autentikasi /daftar dan /masuk lolos audit axe-core', async ({ page }) => {
+    await page.goto('/daftar');
+    await expect(page.getByRole('heading', { level: 1, name: /buat akunmu/i })).toBeVisible();
+    const daftarAxe = await new AxeBuilder({ page }).analyze();
+    expect(daftarAxe.violations).toEqual([]);
+
+    await page.goto('/masuk');
+    await expect(page.getByRole('heading', { level: 1, name: /masuk kembali/i })).toBeVisible();
+    const masukAxe = await new AxeBuilder({ page }).analyze();
+    expect(masukAxe.violations).toEqual([]);
+  });
+
   test('akses publik /bantuan/sekarang tanpa login dan lolos audit axe-core', async ({ page }) => {
     await page.goto('/bantuan/sekarang');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -25,6 +47,8 @@ test.describe('MindBalance E2E v2 (Alur A, B, C, F & Aksesibilitas)', () => {
 
     // 2. Persetujuan privasi
     await expect(page).toHaveURL(/\/setuju$/);
+    const consentAxe = await new AxeBuilder({ page }).analyze();
+    expect(consentAxe.violations).toEqual([]);
     await page.getByLabel(/saya paham dan menyetujui/i).check();
     await page.getByRole('button', { name: /setuju dan lanjut/i }).click();
 
@@ -32,6 +56,8 @@ test.describe('MindBalance E2E v2 (Alur A, B, C, F & Aksesibilitas)', () => {
     await expect(page).toHaveURL(/\/mulai\/ukur$/);
     const fieldsets = page.locator('fieldset');
     await expect(fieldsets).toHaveCount(5);
+    const baselineAxe = await new AxeBuilder({ page }).analyze();
+    expect(baselineAxe.violations).toEqual([]);
     for (let i = 0; i < 5; i += 1) {
       await fieldsets.nth(i).locator('button').nth(3).click();
     }
@@ -39,6 +65,8 @@ test.describe('MindBalance E2E v2 (Alur A, B, C, F & Aksesibilitas)', () => {
 
     // 4. Pengenalan 3 layar
     await expect(page).toHaveURL(/\/mulai\/pengenalan$/);
+    const onboardingAxe = await new AxeBuilder({ page }).analyze();
+    expect(onboardingAxe.violations).toEqual([]);
     await page.getByRole('button', { name: 'Lanjut' }).click();
     await page.getByRole('button', { name: 'Lanjut' }).click();
     await page.getByRole('button', { name: /masuk ke beranda/i }).click();

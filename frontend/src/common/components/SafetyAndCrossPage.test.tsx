@@ -14,7 +14,7 @@ describe('Komponen lintas halaman', () => {
     safetyStore.dismiss();
   });
 
-  it('HelpFab tampil pada rute biasa dan disembunyikan saat berada di /bantuan/sekarang', () => {
+  it('HelpFab tampil pada rute aplikasi utama (/beranda) dan disembunyikan pada rute publik/onboarding', () => {
     const { unmount } = renderWithProviders(<HelpFab />, { initialEntries: ['/beranda'] });
     expect(screen.getByRole('link', { name: /butuh bantuan sekarang/i })).toHaveAttribute(
       'href',
@@ -22,8 +22,13 @@ describe('Komponen lintas halaman', () => {
     );
     unmount();
 
-    renderWithProviders(<HelpFab />, { initialEntries: ['/bantuan/sekarang'] });
-    expect(screen.queryByRole('link', { name: /butuh bantuan sekarang/i })).not.toBeInTheDocument();
+    for (const hiddenRoute of ['/', '/masuk', '/daftar', '/setuju', '/mulai/ukur', '/bantuan/sekarang']) {
+      const view = renderWithProviders(<HelpFab />, { initialEntries: [hiddenRoute] });
+      expect(
+        screen.queryByRole('link', { name: /butuh bantuan sekarang/i }),
+      ).not.toBeInTheDocument();
+      view.unmount();
+    }
   });
 
   it('SafetyGate merender layar Tingkat 1 (gentle) dan dapat ditutup', async () => {
