@@ -31,11 +31,11 @@ This repository is a **single monorepo** containing two strictly separated, self
 .
 ├── .env.example                 # Root production environment template for Docker Compose
 ├── .gitignore                   # Excludes local secrets (.env), build artifacts, & internal docs
-├── README                       # Project overview & quick start (this file)
+├── README.md                    # Project overview & quick start (this file)
 ├── docker-compose.yml           # Production stack: PostgreSQL, Prisma migrate, Backend, & Frontend Nginx
 ├── nginx.conf.template          # Production Nginx config (same-origin /api proxy, CSP, & rate limiting)
 ├── backend/                     # Node.js + Express 5 + Prisma 7 + PostgreSQL REST API
-│   ├── README                   # Detailed backend documentation (schema, env vars, scripts, tests)
+│   ├── README.md                # Detailed backend documentation (schema, env vars, scripts, tests)
 │   ├── Dockerfile               # Multi-stage Node 24 Alpine build -> non-root runner
 │   ├── docker-compose.yml       # Local development PostgreSQL container (port 5438)
 │   ├── openapi.yaml             # Single source of truth OpenAPI 3.1 contract
@@ -44,7 +44,7 @@ This repository is a **single monorepo** containing two strictly separated, self
 │   ├── src/                     # Express app, pure domain engines, Gemini AI gateway, & modules
 │   └── test/                    # Unit, integration, & OpenAPI contract tests (Vitest + Supertest)
 └── frontend/                    # React 19 + TypeScript + Vite 6 + Tailwind CSS v4 SPA
-    ├── README                   # Detailed frontend documentation (structure, env vars, scripts, tests)
+    ├── README.md                # Detailed frontend documentation (structure, env vars, scripts, tests)
     ├── Dockerfile               # Multi-stage Vite build -> non-root nginx-unprivileged runner
     ├── docker-compose.yml       # Standalone frontend container setup
     ├── src/                     # Features, guards, layouts, tokens.css, generated API types
@@ -52,8 +52,8 @@ This repository is a **single monorepo** containing two strictly separated, self
 ```
 
 For deep-dive documentation on each service, see:
-- **Backend documentation:** [`backend/README`](backend/README)
-- **Frontend documentation:** [`frontend/README`](frontend/README)
+- **Backend documentation:** [`backend/README.md`](backend/README.md)
+- **Frontend documentation:** [`frontend/README.md`](frontend/README.md)
 
 ---
 
