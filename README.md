@@ -6,6 +6,15 @@
 
 ---
 
+## Team — AkuMenyerahTidakAkan
+
+| Name | Role |
+| :--- | :--- |
+| **Akbar Vabiansyah** | Fullstack Developer |
+| **Farrel Ady Rangga** | UI/UX Designer |
+
+---
+
 ## Core Features
 
 - **Account, Privacy Consent & Full Data Control (`F1`):** Email/password registration (`18+` confirmation), explicit privacy policy acceptance with opt-in AI reflection sharing, full JSON data export, and one-step cascade account deletion.
